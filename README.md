@@ -8,6 +8,7 @@ and an optional licensed CEDAR ecosystem.
 
 **V2.0.0 · Laravel 13 · PHP 8.3 minimum · Source available for own use**
 
+[Live demo](https://casinoduliban.com/) ·
 [Product and licensing](https://promex.me/platforms/promex-gaming-suite/) ·
 [GitHub releases](https://github.com/promexdotme/laravel-social-gaming/releases) ·
 [Backup and updates](PATCHES.md) · [Source-use terms](LICENSE)
