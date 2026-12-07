@@ -10,9 +10,9 @@
 
 ## Get the game packs
 
-**Express USDT purchase.** Use a Gmail address to accept the Google Drive share. The purchasing email gets **one month of access** to download the games folder. Download your packs during that month. Installed packs can keep running locally under their applicable terms.
+**Express USDT gives you one month of Google Drive access to the Gaming Suite games folder.** Pay in USDT and provide a Gmail address to accept the share. Download the packs during your access month. Installed packs can keep running locally under their applicable terms.
 
-[Express USDT checkout](https://0xgate.org/pay/3182) · [PROMEX product page](https://promex.me/platforms/promex-gaming-suite/)
+[Buy one month of Drive access with USDT](https://0xgate.org/pay/3182) · [PROMEX product page](https://promex.me/platforms/promex-gaming-suite/)
 
 | Access | What it includes |
 | --- | --- |
