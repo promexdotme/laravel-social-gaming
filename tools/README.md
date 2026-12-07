@@ -1,6 +1,6 @@
 # Development checks
 
-Run from the repository root with compatible PHP 8.3+, Composer dependencies installed under `casino/vendor`, and Node.js:
+Run from the repository root with compatible PHP 8.5+, Composer dependencies installed under `casino/vendor`, and Node.js:
 
 ```sh
 php casino/tests/Installer/cleanup-regression.php

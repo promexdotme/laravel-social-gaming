@@ -3,97 +3,60 @@
 namespace VanguardLTE\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use VanguardLTE\SportsBet;
 use VanguardLTE\SportsMatch;
 use VanguardLTE\User;
-use Illuminate\Support\Facades\Log;
 
 class SettleSportsMatches extends Command
 {
     protected $signature = 'sports:settle-matches';
-    protected $description = 'Automatically grade and settle pending sports bets based on completed match scores';
+    protected $description = 'Settle sports wagers with recorded final results';
 
-    public function handle()
+    public function handle(): int
     {
-        $this->info('Evaluating completed matches and grading pending sports wagers...');
-
-        // 1. Resolve past matches that have finished
-        $pastMatches = SportsMatch::where('status', 'upcoming')
-            ->where('start_time', '<=', now())
-            ->get();
-
-        $matchesResolved = 0;
-        foreach ($pastMatches as $match) {
-            // Assign realistic match final score
-            $match->home_score = mt_rand(0, 4);
-            $match->away_score = mt_rand(0, 3);
-
-            if ($match->home_score > $match->away_score) {
-                $match->winner = 'home';
-            } elseif ($match->away_score > $match->home_score) {
-                $match->winner = 'away';
-            } else {
-                $match->winner = 'draw';
+        $count = 0;
+        foreach (SportsBet::where('status', 'pending')->lazyById() as $bet) {
+            $legs = $bet->legs_json['legs'] ?? $bet->legs_json;
+            if (!is_array($legs) || !$legs) {
+                continue;
             }
 
-            $match->status = 'completed';
-            $match->save();
-            $matchesResolved++;
-        }
-
-        // 2. Evaluate all pending wagers
-        $pendingBets = SportsBet::where('status', 'pending')->get();
-        $betsSettled = 0;
-        $totalPaidOut = 0;
-
-        foreach ($pendingBets as $bet) {
-            $legs = is_array($bet->legs_json) ? $bet->legs_json : json_decode($bet->legs_json, true);
-            if (empty($legs)) continue;
-
-            $allLegsResolved = true;
-            $betWon = true;
-
+            $won = true;
             foreach ($legs as $leg) {
-                $match = SportsMatch::where('match_id', $leg['match_id'])->first();
-
-                if (!$match || $match->status !== 'completed') {
-                    $allLegsResolved = false;
-                    break;
+                $selection = $leg['selection'] ?? null;
+                if (empty($leg['match_id']) || !in_array($selection, ['home', 'away', 'draw'], true)) {
+                    continue 2;
                 }
-
-                $selectedPick = $leg['selection']; // 'home', 'draw', 'away'
-                if ($selectedPick !== $match->winner) {
-                    $betWon = false;
+                $winner = SportsMatch::where('match_id', $leg['match_id'])
+                    ->where('status', 'completed')->value('winner');
+                if (!in_array($winner, ['home', 'away', 'draw'], true)) {
+                    continue 2;
                 }
+                $won = $won && $winner === $selection;
             }
 
-            if ($allLegsResolved) {
-                $betsSettled++;
-                if ($betWon) {
-                    $bet->status = 'won';
-                    $bet->payout_amount = $bet->potential_win;
-
-                    $user = User::find($bet->user_id);
-                    if ($user) {
-                        $user->increment('balance', $bet->potential_win);
-                        $totalPaidOut += $bet->potential_win;
-                        Log::info("[Sportsbook Auto-Settlement] User #{$user->id} WON {$bet->potential_win} CEDARS on {$bet->type} (Bet ID #{$bet->id})");
+            $count += DB::transaction(static function () use ($bet, $won): int {
+                $user = User::whereKey($bet->user_id);
+                if ($won && !$user->exists()) {
+                    return 0;
+                }
+                $payout = $won ? $bet->potential_win : 0;
+                $updated = SportsBet::whereKey($bet->id)->where('status', 'pending')
+                    ->update(['status' => $won ? 'won' : 'lost', 'payout_amount' => $payout]);
+                if ($won && $updated) {
+                    if (!$user->increment('balance', $payout)) {
+                        throw new \RuntimeException('Unable to credit settled sports wager.');
                     }
-                } else {
-                    $bet->status = 'lost';
-                    $bet->payout_amount = 0;
                 }
-                $bet->save();
-            }
+                return $updated;
+            }, 3);
         }
 
-        if (function_exists('settings')) {
-            settings()->set('last_sports_settlement_at', now()->toDateTimeString());
-            settings()->set('last_sports_settlement_bets', $betsSettled);
-            settings()->save();
-        }
-
-        $this->info("Sportsbook Settlement Complete! Matches Resolved: {$matchesResolved}, Wagers Settled: {$betsSettled}, Total Payout: {$totalPaidOut} CEDARS.");
+        settings()->set('last_sports_settlement_at', now()->toDateTimeString());
+        settings()->set('last_sports_settlement_bets', $count);
+        settings()->save();
+        $this->info("Sports wagers settled: {$count}.");
         return 0;
     }
 }

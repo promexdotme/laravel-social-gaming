@@ -26,11 +26,9 @@ class WinChecker
           $slotArea = array_chunk($slotArea['is'], 5);
         else $slotArea = array_chunk($slotArea['SlotArea'], 5);
         $winCountWithWild = 0;
-        var_dump('1_1');
 				$totalWin = 0;
         $winSymbols = [];
         foreach($this->paylines as $index => $payline){
-						var_dump('1_2_1_'.$index);
             // fetch symbols which are in win line patterns from slot area
             $line = [];
             foreach($payline as $key => $value){
@@ -55,10 +53,7 @@ class WinChecker
                 }
             }
             // calc the win amount according to the win symbol and number of symbols
-						var_dump('1_2_1_'.$index.'_0');
-						var_dump($winSymbol, $cnt);
             $win = round($this->paytable[$winSymbol][count($this->paytable[$winSymbol]) - $cnt] * $bet, 2); // access the paytable element from the end
-						var_dump('1_2_1_'.$index.'_1');
             // if the line is a win line then put the positions and win amount to an array
             if ($win > 0){
                 if($wildCnt > 0)
@@ -68,14 +63,10 @@ class WinChecker
                     if($col < $cnt)
                         $winPositions[] = $payline[$col] * 5 + $col;
                 }
-								var_dump('1_2_1_'.$index.'_2');
                 $winSymbols[] = ['WinSymbol' => $winSymbol, 'CountSymbols' => $cnt, 'Pay' => number_format($win, 2, ".", ""), 'Positions' => $winPositions, 'l' => $index];
-								var_dump('1_2_1_'.$index.'_3');
                 $totalWin += $win;
             }
-						var_dump('1_2_2_'.$index.'_'.$pur);
         }
-				var_dump('1_3');
 
         // return an array with the total payout, the winning symbol, the positions of the winning symbol, the payout for that symbol
         return ['TotalWin' => number_format($totalWin, 2, ".", ""), 'WinLines' => $winSymbols, 'WinCntWithWild' => $winCountWithWild];

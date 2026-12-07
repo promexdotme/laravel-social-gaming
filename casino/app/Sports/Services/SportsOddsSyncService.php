@@ -577,23 +577,7 @@ class SportsOddsSyncService
 
     protected function fetchPromexOdds(): array
     {
-        if (!LicenseService::canUseCentralOdds()) {
-            throw new \RuntimeException('PROMEX Sports API access requires an active sportsbook license.');
-        }
-
-        $path = '/api/service/sports/odds';
-        $hubUrl = rtrim((string) config('licensing.hub_url', LicenseService::DEFAULT_SERVER), '/');
-        $response = Http::timeout(max(2, (int) config('licensing.hub_timeout', 8)))
-            ->withOptions((array) config('licensing.hub_http_options', ['allow_redirects' => false]))
-            ->withHeaders(PromexInstallationService::signedHeaders('GET', $path))
-            ->get($hubUrl . '/sports/odds');
-        $payload = $response->json();
-        if (!$response->successful() || !is_array($payload) || !is_array($payload['fixtures'] ?? null)) {
-            $message = is_array($payload) && is_string($payload['message'] ?? null)
-                ? $payload['message'] : 'The licensed PROMEX pre-match feed is unavailable.';
-            throw new \RuntimeException($message);
-        }
-        return $payload['fixtures'];
+        return \VanguardLTE\Services\LocalSportsFeed::fixtures();
     }
 
     protected function latestMarket(array $fixture, string $marketKey): ?object

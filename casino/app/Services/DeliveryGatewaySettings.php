@@ -12,11 +12,11 @@ class DeliveryGatewaySettings
     public static function provider(string $channel): string
     {
         $key = $channel === 'email' ? 'email_delivery_provider' : 'whatsapp_delivery_provider';
-        $default = $channel === 'email' ? 'disabled' : 'promex';
+        $default = $channel === 'email' ? 'disabled' : 'meta';
         $provider = strtolower(trim((string) settings($key, $default)));
         $allowed = $channel === 'email'
             ? ['disabled', 'brevo', 'resend', 'postmark', 'custom']
-            : ['promex', 'custom', 'devmode'];
+            : ['meta', 'custom', 'devmode'];
         return in_array($provider, $allowed, true) ? $provider : $default;
     }
 

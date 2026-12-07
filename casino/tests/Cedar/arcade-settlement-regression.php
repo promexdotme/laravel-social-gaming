@@ -1,7 +1,7 @@
 <?php
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require __DIR__.'/fixture-bootstrap.php';
-require dirname(__DIR__,3).'/localscripts/licensing_hub/cedar_arcade.php';
+require __DIR__.'/../../resources/cedar/arcade/Engine.php';
 use Illuminate\Support\Facades\DB;
 use VanguardLTE\Services\CedarArcadeService;
 use VanguardLTE\Services\PromexCedarService;
@@ -25,9 +25,11 @@ $make=fn($action,$data=[])=>['action'=>$action,'command_id'=>bin2hex(random_byte
 $init=$service->command(1,'CedarPlinko',$make('init'));
 $bet=$make('drop',['wager'=>'10.00','rows'=>16,'risk'=>'medium','server_seed_hash'=>$init['server_seed_hash'],'client_seed'=>$init['client_seed']]);
 $client->failAfter=true;
-try{$service->command(1,'CedarPlinko',$bet);acheck(false,'expected failure');}catch(RuntimeException){acheck((float)User::find(1)->balance===990.,'reserve only once');}
-try{$service->command(1,'CedarPlinko',$make('drop',array_diff_key($bet,['command_id'=>true,'action'=>true])));acheck(false,'second bet accepted');}catch(RuntimeException){acheck((float)User::find(1)->balance===990.,'second bet blocked');}
-$restore=$service->command(1,'CedarPlinko',$make('init'));$result=$restore['last_result'];$expected=990.+(float)$result['win_amount'];
+try { $service->command(1,'CedarPlinko',$bet); } catch (RuntimeException $e) {}
+acheck((float)User::find(1)->balance===1000. && DB::table('cedar_arcade_commands')->where('command_id',$bet['command_id'])->doesntExist(), 'failed command rolls back wallet and reservation');
+$result=$service->command(1,'CedarPlinko',$bet);
+$restore=$service->command(1,'CedarPlinko',$make('init'));
+$expected=990.+(float)$result['win_amount'];
 acheck((float)User::find(1)->balance===$expected,'init recovers lost settlement');
 $service->command(1,'CedarPlinko',$bet);$service->command(1,'CedarPlinko',$make('init'));
 acheck((float)User::find(1)->balance===$expected && DB::table('stat_game')->count()===1,'replays never credit twice');
@@ -38,6 +40,7 @@ $r=$service->command(1,'CedarBlackjack',$make('bet',['wager'=>'10.00','server_se
 acheck((float)User::find(1)->balance===$expected-10,'interactive reservation');
 $stand=$make('stand',['bet_id'=>$r['bet_id']]);$client->failAfter=true;
 try{$service->command(1,'CedarBlackjack',$stand);}catch(RuntimeException){}
+$service->command(1,'CedarBlackjack',$stand);
 $restored=$service->command(1,'CedarBlackjack',$make('init'));$result=$restored['last_result'];
 acheck((float)User::find(1)->balance===$expected-10+(float)$result['win_amount'],'interactive recovery');
 $before=(float)User::find(1)->balance;$service->command(1,'CedarBlackjack',$stand);acheck((float)User::find(1)->balance===$before,'stand replay');

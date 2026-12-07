@@ -311,19 +311,22 @@ class SportsbookController extends Controller
         }
 
         $cashoutAmount = (float)$quoteData['cashout_value'];
-        $bet = SportsBet::where('id', $betId)->where('user_id', $user->id)->first();
-
-        // Atomic cashout update
-        $bet->status = 'cashed_out';
-        $bet->payout_amount = $cashoutAmount;
-        $bet->save();
-
-        $user->increment('balance', $cashoutAmount);
+        $claimed = \Illuminate\Support\Facades\DB::transaction(function () use ($user, $betId, $cashoutAmount) {
+            $claimed = SportsBet::whereKey($betId)->where('user_id', $user->id)->where('status', 'pending')
+                ->update(['status' => 'cashed_out', 'payout_amount' => $cashoutAmount]);
+            if ($claimed) {
+                $user->increment('balance', $cashoutAmount);
+            }
+            return $claimed;
+        }, 3);
+        if (!$claimed) {
+            return response()->json(['success' => false, 'message' => 'This wager has already been resolved.']);
+        }
 
         return response()->json([
             'success' => true,
             'message' => "Successfully cashed out " . number_format($cashoutAmount, 0) . " Cedar Coins!",
-            'bet_id' => $bet->id,
+            'bet_id' => $betId,
             'cashout_amount' => $cashoutAmount,
             'new_balance' => number_format($user->balance, 0)
         ]);

@@ -836,7 +836,7 @@ class SlotSettings
             file_put_contents(storage_path('logs/') . $this->slotId . 'Internal.log', $slg . $strLog);
             exit( '' );
         }
-        public function SetBank($slotState = '', $sum, $slotEvent = '')
+        public function SetBank($slotState, $sum, $slotEvent = '')
         {
             if( $this->isBonusStart || $slotState == 'bonus' || $slotState == 'freespin' || $slotState == 'respin' ) 
             {
@@ -1077,16 +1077,16 @@ class SlotSettings
                 'in_profit' => $this->betProfit, 
                 'denomination' => $this->CurrentDenom, 
                 'shop_id' => $this->shop_id, 
-                'slots_bank' => (double)$slotsBank, 
-                'bonus_bank' => (double)$bonusBank, 
-                'fish_bank' => (double)$fishBank, 
-                'table_bank' => (double)$tableBank, 
-                'little_bank' => (double)$littleBank, 
-                'total_bank' => (double)$totalBank, 
+                'slots_bank' => (float)$slotsBank,
+                'bonus_bank' => (float)$bonusBank,
+                'fish_bank' => (float)$fishBank,
+                'table_bank' => (float)$tableBank,
+                'little_bank' => (float)$littleBank,
+                'total_bank' => (float)$totalBank,
                 'date_time' => \Carbon\Carbon::now()
             ]);
         }
-        public function GetSpinSettings($garantType = 'bet', $bet, $lines)
+        public function GetSpinSettings($garantType, $bet, $lines)
         {
             $curField = 10;
             switch( $lines ) 

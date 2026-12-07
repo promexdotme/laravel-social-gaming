@@ -51,9 +51,7 @@ class WhatsAppService
             return $this->isDevelopmentMode();
         }
 
-        if ($mode === 'promex') {
-            return $this->sendPromex($phoneE164, $otp);
-        }
+        if ($mode === 'meta') return $this->sendMeta($phoneE164, $otp);
 
         if ($mode === 'custom') {
             return $this->sendCustom($phoneE164, $otp);
@@ -68,24 +66,25 @@ class WhatsAppService
             && app()->environment('local', 'testing');
     }
 
-    private function sendPromex(string $phoneE164, string $otp): bool
+    private function sendMeta(string $phone, string $otp): bool
     {
+        $meta = config('whatsapp');
+        if (!$meta['token'] || !preg_match('/^[0-9]{5,30}$/D', $meta['phone_id'])
+            || !preg_match('/^v[0-9]+\.[0-9]+$/D', $meta['version'])) return false;
+        $parameter = [['type' => 'text', 'text' => $otp]];
+        $components = [['type' => 'body', 'parameters' => $parameter]];
+        if ($meta['url_button']) {
+            $components[] = ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => $parameter];
+        }
         try {
-            $path = DeliveryGatewaySettings::PROMEX_WHATSAPP_PATH;
-            $body = json_encode([
-                'phone' => $phoneE164,
-                'code' => $otp,
-                'purpose' => 'login',
-            ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-            $headers = PromexInstallationService::signedHeaders('POST', $path, $body);
-            return Http::withHeaders($headers)
-                ->withOptions((array) config('licensing.hub_http_options', ['allow_redirects' => false]))
-                ->withBody($body, 'application/json')
-                ->timeout(10)
-                ->post(rtrim((string) config('licensing.cedar_public_origin'), '/') . $path)
-                ->successful();
+            return Http::withToken($meta['token'])->withoutRedirecting()->timeout(10)
+                ->post("https://graph.facebook.com/{$meta['version']}/{$meta['phone_id']}/messages", [
+                    'messaging_product' => 'whatsapp', 'recipient_type' => 'individual', 'to' => ltrim($phone, '+'),
+                    'type' => 'template', 'template' => ['name' => $meta['template'],
+                        'language' => ['code' => $meta['language']], 'components' => $components],
+                ])->successful();
         } catch (\Throwable $e) {
-            Log::warning('[WhatsApp OTP] Promex delivery failed.', ['type' => get_class($e)]);
+            Log::warning('[WhatsApp OTP] Meta delivery failed.', ['type' => get_class($e)]);
             return false;
         }
     }

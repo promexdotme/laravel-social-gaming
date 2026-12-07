@@ -42,7 +42,7 @@ class UserAvatarManager
      * @param array|null $cropPoints
      * @return string Avatar file name.
      */
-    public function uploadAndCropAvatar(User $user, UploadedFile $file, array $cropPoints = null)
+    public function uploadAndCropAvatar(User $user, UploadedFile $file, ?array $cropPoints = null)
     {
         list($name, $avatarImage) = $this->saveFile($file);
 
@@ -135,7 +135,7 @@ class UserAvatarManager
      * @param array|null $points
      * @return \Intervention\Image\Image
      */
-    private function cropAndResizeImage(File $avatarImage, array $points = null)
+    private function cropAndResizeImage(File $avatarImage, ?array $points = null)
     {
         $image = $this->imageManager->make(
             $avatarImage->getRealPath()

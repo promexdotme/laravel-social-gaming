@@ -119,9 +119,9 @@ final class PatchManager
             if (!hash_equals($preview['sha256'], $checksum)) throw new RuntimeException('The staged patch changed. Review it again.');
             if (str_starts_with($m['component'], 'legacy:')) throw new RuntimeException('Legacy folders must be replaced manually, then verified.');
             if ($preview['blocked']) throw new RuntimeException($preview['blocked']);
-            $php = new Process([(string) config('patches.php_binary'), '-r', 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'], base_path());
+            $php = new Process([(string) config('patches.php_binary'), '-r', 'exit(PHP_VERSION_ID >= 80500 ? 0 : 1);'], base_path());
             $php->setTimeout(15)->run();
-            if (!$php->isSuccessful()) throw new RuntimeException('Set PROMEX_PHP_BINARY to a working PHP 8.3+ CLI before installing patches.');
+            if (!$php->isSuccessful()) throw new RuntimeException('Set PROMEX_PHP_BINARY to a working PHP 8.5+ CLI before installing patches.');
             if (app()->isDownForMaintenance()) throw new RuntimeException('The site is already in maintenance mode. Finish that operation first.');
             // Exercise the web worker's CLI environment before changing files or going offline.
             $this->artisan(['optimize:clear']);

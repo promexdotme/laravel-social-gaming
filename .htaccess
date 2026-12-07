@@ -30,6 +30,14 @@ Options -Indexes
     RewriteCond %{DOCUMENT_ROOT}/games/$1/gs2c/common/games-html5/operator_logos/$2 -f
     RewriteRule ^games/([^/]+)/operator_logos/(.*)$ games/$1/gs2c/common/games-html5/operator_logos/$2 [L]
 
+    RewriteRule ^games/socket_config2?\.json$ index.php [END]
+
+    # Existing CEDAR game packs use these public asset URLs.
+    RewriteRule ^cedar/runtime/promex-html-game\.js$ js/promex-html-game.js [END,NC]
+    RewriteRule ^cedar/runtime/(arcade\.(?:css|js))$ CedarGames/_arcade/$1 [END,NC]
+    RewriteRule ^cedar/games/Cedarcules/cover\.png$ CedarGames/Cedarcules/thumbnail.jpg [END,NC]
+    RewriteRule ^cedar/games/([A-Za-z][A-Za-z0-9_]*)/cover\.png$ CedarGames/$1/cover.png [END,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

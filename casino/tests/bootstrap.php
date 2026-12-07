@@ -1,29 +1,12 @@
 <?php
 
-use Illuminate\Contracts\Console\Kernel;
+use Symfony\Component\Process\Process;
 
 require_once __DIR__.'/../vendor/autoload.php';
 
-/*
-|--------------------------------------------------------------------------
-| Bootstrap The Test Environment
-|--------------------------------------------------------------------------
-|
-| You may specify console commands that execute once before your test is
-| run. You are free to add your own additional commands or logic into
-| this file as needed in order to help your test suite run quicker.
-|
-*/
-
-$commands = [
-    'config:cache',
-    'event:cache',
-];
-
-$app = require __DIR__.'/../bootstrap/app.php';
-
-$console = tap($app->make(Kernel::class))->bootstrap();
-
-foreach ($commands as $command) {
-    $console->call($command);
+// Build the test caches in Artisan's own process so PHPUnit keeps its handlers.
+$root = dirname(__DIR__);
+$environment = array_filter($_SERVER, 'is_string');
+foreach (['config:cache', 'event:cache'] as $command) {
+    (new Process([PHP_BINARY, 'artisan', $command], $root, $environment))->mustRun();
 }

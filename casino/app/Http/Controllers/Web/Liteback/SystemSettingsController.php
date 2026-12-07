@@ -67,7 +67,7 @@ class SystemSettingsController extends Controller
             'odds_api_key' => 'nullable|string|max:255',
             'odds_api_region' => 'nullable|string|in:eu,us,uk,au',
             'whatsapp_api_token' => 'nullable|string|max:500',
-            'whatsapp_delivery_provider' => ['required', \Illuminate\Validation\Rule::in(app()->environment('local', 'testing') ? ['promex', 'custom', 'devmode'] : ['promex', 'custom'])],
+            'whatsapp_delivery_provider' => ['required', \Illuminate\Validation\Rule::in(app()->environment('local', 'testing') ? ['meta', 'custom', 'devmode'] : ['meta', 'custom'])],
             'whatsapp_api_endpoint' => ['nullable', 'required_if:whatsapp_delivery_provider,custom', 'url', 'max:255', 'regex:/^https:\/\//i'],
             'email_delivery_provider' => 'required|in:disabled,brevo,resend,postmark,custom',
             'email_api_token' => 'nullable|string|max:500',
@@ -229,39 +229,11 @@ class SystemSettingsController extends Controller
         ])['provider'];
 
         if ($provider === 'promex') {
-            if (!LicenseService::canUseCentralOdds()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'PROMEX Sports API requires an active license that includes sportsbook access.',
-                ], 403);
-            }
-
             try {
-                $path = '/api/service/sports/odds';
-                $hubUrl = rtrim((string) config('licensing.hub_url', LicenseService::DEFAULT_SERVER), '/');
-                $resp = Http::timeout(max(2, (int) config('licensing.hub_timeout', 8)))
-                    ->withOptions((array) config('licensing.hub_http_options', ['allow_redirects' => false]))
-                    ->withHeaders(PromexInstallationService::signedHeaders('GET', $path))
-                    ->get($hubUrl . '/sports/odds');
-
-                $payload = $resp->json();
-                if ($resp->successful() && is_array($payload)) {
-                    $fixtures = is_array($payload['fixtures'] ?? null) ? $payload['fixtures'] : [];
-                    return response()->json([
-                        'success' => true,
-                        'message' => 'PROMEX Sports API is connected through this installation license (' . count($fixtures) . ' PRE-MATCH odds available).',
-                    ]);
-                }
-
-                $message = is_array($payload) && is_string($payload['message'] ?? null)
-                    ? $payload['message']
-                    : 'The licensed sports service returned HTTP ' . $resp->status() . '.';
-                return response()->json(['success' => false, 'message' => $message], $resp->status());
+                $fixtures = \VanguardLTE\Services\LocalSportsFeed::fixtures();
+                return response()->json(['success' => true, 'message' => count($fixtures) . ' pre-match fixtures available.']);
             } catch (\Throwable $e) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'The PROMEX Sports API could not be reached from this installation.',
-                ], 503);
+                return response()->json(['success' => false, 'message' => 'Check the Odds API key and provider availability.'], 503);
             }
         }
 
@@ -303,7 +275,7 @@ class SystemSettingsController extends Controller
         if (($result['success'] ?? false) !== true) return response()->json($result, 503);
         return response()->json([
             'success' => true,
-            'message' => ($data['provider'] === 'promex' ? 'PROMEX Crypto Prices is connected through this installation license (' : 'Custom crypto-price provider is connected (') . count($result['coins'] ?? []) . ' coins available).',
+            'message' => ($data['provider'] === 'promex' ? 'The local crypto feed is connected (' : 'Custom crypto-price provider is connected (') . count($result['coins'] ?? []) . ' coins available).',
         ]);
     }
 

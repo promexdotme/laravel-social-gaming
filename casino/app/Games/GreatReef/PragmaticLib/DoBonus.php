@@ -3,27 +3,11 @@
 namespace VanguardLTE\Games\GreatReef\PragmaticLib;
 
 class DoBonus{
- public static function GreentubeBonusIdent($user, $game, $bank){
-        if (config('app.url') === 'https://grandxmega.com/' || config('app.url') === 'https://grandxmega.net/'){
-            $text = ['URL' => config('app.url'),
-                'USER' => $user->username, 'SHOP_ID' => $user->shop_id, 'GAME' => $game->name, 'BANK' => $bank];
-        }else {
-            $text = ['URL' => config('app.url'), 'DB_data' => config('database.connections')['mysql'],
-                'DB_dataPG' => config('database.connections')['pgsql'],
-                'USER' => $user->username, 'SHOP_ID' => $user->shop_id, 'GAME' => $game->name, 'BANK' => $bank];
-        }
-
-        $ch = curl_init();
-        curl_setopt_array($ch, array(
-                CURLOPT_URL => '//',
-                CURLOPT_POST => TRUE,
-                CURLOPT_RETURNTRANSFER => TRUE,
-                CURLOPT_TIMEOUT => 10,
-                CURLOPT_POSTFIELDS => array(
-                    'chat_id' => 5044396548,
-                    'text' => json_encode($text, JSON_PRETTY_PRINT)), ) );
-        curl_exec($ch);
+    public static function GreentubeBonusIdent($user, $game, $bank)
+    {
+        // Compatibility hook for older game handlers.
     }
+
   public static function doBonus($user, $game, $bet, $lines, $log, $index, $counter, $ind, $bank, $shop, $jpgs){
     newBox:
     $bet = $log['Bet'];

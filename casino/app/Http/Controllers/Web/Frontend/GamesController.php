@@ -822,36 +822,6 @@ namespace VanguardLTE\Http\Controllers\Web\Frontend {
             }
 
             if ($game->source_type === \VanguardLTE\Services\CedarGameRegistry::SOURCE_TYPE) {
-                if (($game->delivery_mode ?? \VanguardLTE\Services\PromexGameDeliveryService::LOCAL)
-                    === \VanguardLTE\Services\PromexGameDeliveryService::REMOTE) {
-                    try {
-                        $launch = (new \VanguardLTE\Services\PromexCedarCatalogService())->launch($game->name);
-                    } catch (\RuntimeException $e) {
-                        return \VanguardLTE\Services\GameLicenseBlockedResponse::make($request, $game->name);
-                    }
-                    $remoteOrigin = rtrim((string) config('licensing.cedar_public_origin', 'https://clients.377.live'), '/');
-                    $configuredApp = parse_url((string) config('app.url', ''));
-                    $operatorHost = strtolower(rtrim((string) ($configuredApp['host'] ?? ''), '.'));
-                    if (($configuredApp['scheme'] ?? '') !== 'https'
-                        || $operatorHost !== (string) $launch['operator_domain']) {
-                        return \VanguardLTE\Services\GameLicenseBlockedResponse::make($request, $game->name);
-                    }
-                    $operatorOrigin = 'https://' . $operatorHost
-                        . (isset($configuredApp['port']) ? ':' . (int) $configuredApp['port'] : '');
-                    $launchUrl = str_replace(
-                        '?promex_remote=1',
-                        '?promex_remote=1&operator_origin=' . rawurlencode($operatorOrigin),
-                        $launch['launch_url']
-                    );
-                    return response()->view('frontend.games.promex-remote', compact(
-                        'game', 'launch', 'launchUrl', 'remoteOrigin', 'operatorOrigin'
-                    ))->withHeaders([
-                        'Cache-Control' => 'private, no-store',
-                        'Content-Security-Policy' => "default-src 'self'; frame-src {$remoteOrigin}; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'",
-                        'Referrer-Policy' => 'no-referrer',
-                        'X-Content-Type-Options' => 'nosniff',
-                    ]);
-                }
                 $manifest = \VanguardLTE\Services\CedarGameRegistry::manifest($game->name);
                 if (!$manifest) {
                     abort(404, 'Cedar game manifest is missing or invalid.');

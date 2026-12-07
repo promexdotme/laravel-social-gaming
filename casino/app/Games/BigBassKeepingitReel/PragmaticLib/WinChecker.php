@@ -22,20 +22,17 @@ class WinChecker
     }
 
     public function getWin($pur, $log, $bet,$slotArea){
-        var_dump('1_1');
         $mo = $slotArea['mo'];
         $mo_t = $slotArea['mo_t'];
         $mo_wpos = [];
         $mma = count(array_keys($slotArea['SlotArea'], 2));
         if(array_key_exists('mo_wpos', $slotArea))
           $mo_wpos = $slotArea['mo_wpos'];
-        var_dump('mo_wpos='.implode(',', $mo_wpos));
 
         $slotArea = array_chunk($slotArea['SlotArea'], 5);
 				$totalWin = 0;
         $winSymbols = [];
         foreach($this->paylines as $index => $payline){
-						var_dump('1_2_1_'.$index);
             // fetch symbols which are in win line patterns from slot area
             $line = [];
             foreach($payline as $key => $value){
@@ -57,10 +54,7 @@ class WinChecker
                 }
             }
             // calc the win amount according to the win symbol and number of symbols
-						var_dump('1_2_1_'.$index.'_0');
-						var_dump($winSymbol, $cnt);
             $win = round($this->paytable[$winSymbol][count($this->paytable[$winSymbol]) - $cnt] * $bet, 2); // access the paytable element from the end
-						var_dump('1_2_1_'.$index.'_1');
             // if the line is a win line then put the positions and win amount to an array
             if ($win > 0){
                 $winPositions = [];
@@ -68,12 +62,9 @@ class WinChecker
                     if($col < $cnt)
                         $winPositions[] = $payline[$col] * 5 + $col;
                 }
-								var_dump('1_2_1_'.$index.'_2');
                 $winSymbols[] = ['WinSymbol' => $winSymbol, 'CountSymbols' => $cnt, 'Pay' => number_format($win, 2, ".", ""), 'Positions' => $winPositions, 'l' => $index];
-								var_dump('1_2_1_'.$index.'_3');
                 $totalWin += $win;
             }
-						var_dump('1_2_2_'.$index.'_'.$pur);
           }
         // Calculate mo_tw
         $i = 0;
@@ -84,11 +75,9 @@ class WinChecker
             $isGold = 1;
           if($mo_t[$i] == 'v'){
             $mo_tv += $mo[$i];
-            var_dump('adding_'.$i.'_'.$mo[$i]);
           }
           $i ++;
         }
-        var_dump('1_3_$mma='.$mma, array_count_values($mo_wpos));
         if($log && array_key_exists('accv', $log)){
           if($log['accv'][0][2] > 2)
             $mma *= 10;

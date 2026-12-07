@@ -10,17 +10,12 @@ class CryptoPriceService
     {
         $provider = $providerOverride ?? (function_exists('settings') ? settings('crypto_prices_provider', 'promex') : 'promex');
         if ($provider === 'promex') {
-            if (!LicenseService::canUseCentralCryptoPrices()) return $this->fail('PROMEX Crypto Prices requires an active license.');
+            require_once dirname(__DIR__, 2) . '/resources/feeds/crypto_prices.php';
             try {
-                $path = '/api/service/crypto/markets';
-                $hub = rtrim((string) config('licensing.hub_url', LicenseService::DEFAULT_SERVER), '/');
-                $response = Http::timeout(max(2, (int) config('licensing.hub_timeout', 8)))
-                    ->withOptions((array) config('licensing.hub_http_options', ['allow_redirects' => false]))
-                    ->withHeaders(PromexInstallationService::signedHeaders('GET', $path))->get($hub . '/crypto/markets');
-                $payload = $response->json();
-                if ($response->successful() && is_array($payload) && ($payload['success'] ?? false) === true && is_array($payload['coins'] ?? null)) return $payload;
-                return $this->fail(is_array($payload) && is_string($payload['message'] ?? null) ? $payload['message'] : 'The PROMEX Crypto Prices service is unavailable.');
-            } catch (\Throwable) { return $this->fail('The PROMEX Crypto Prices service could not be reached.'); }
+                return \promexCryptoPricesFeed();
+            } catch (\Throwable $e) {
+                return $this->fail('Crypto prices are currently unavailable.');
+            }
         }
         $url = trim((string) ($customEndpoint ?? settings('crypto_prices_api_endpoint', '')));
         if (!$this->safeHttpsUrl($url)) return $this->fail('Add a valid public HTTPS URL for the custom crypto-price provider.');

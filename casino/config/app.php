@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'legacy_operator_jobs' => env('LEGACY_OPERATOR_JOBS', false),
+
 
     /*
     |--------------------------------------------------------------------------
@@ -64,7 +66,7 @@ return [
 
     'url' => env('APP_URL', 'https://betshop.io'),
     
-    'game_cdn' => env('GAME_CDN_URL', 'https://clients.377.live/games/'),
+    'game_cdn' => '/games/',
 
     /*
     |--------------------------------------------------------------------------

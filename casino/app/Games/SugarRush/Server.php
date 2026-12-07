@@ -23,8 +23,6 @@ class Server
                 if( $userId == null )
                 {
                     $response = '{"responseEvent":"error","responseType":"","serverResponse":"invalid login"}';
-                    var_dump($request->callbackUrl);
-                    var_dump($request->userId);
                     exit( $response );
                 }
                 $user = User::lockForUpdate()->find($userId);

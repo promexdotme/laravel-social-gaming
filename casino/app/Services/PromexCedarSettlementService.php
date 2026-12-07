@@ -8,12 +8,17 @@ use RuntimeException;
 use VanguardLTE\StatGame;
 use VanguardLTE\User;
 
-/** Keeps wallets local while a licensed Hub installation supplies signed outcomes. */
+/** Keeps wallets local and the local outcome engine in one transaction. */
 final class PromexCedarSettlementService
 {
     public function __construct(private readonly ?PromexCedarService $cedar = null) {}
 
     public function initialize(int $userId, string $game): array
+    {
+        return DB::transaction(fn () => $this->initializeRound($userId, $game), 5);
+    }
+
+    private function initializeRound(int $userId, string $game): array
     {
         $state = DB::transaction(function () use ($userId, $game): array {
             $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
@@ -67,6 +72,17 @@ final class PromexCedarSettlementService
         string $clientSeed,
         string $serverSeedHash
     ): array {
+        return DB::transaction(fn () => $this->settleRound($userId, $game, $requestId, $wager, $clientSeed, $serverSeedHash), 5);
+    }
+
+    private function settleRound(
+        int $userId,
+        string $game,
+        string $requestId,
+        string $wager,
+        string $clientSeed,
+        string $serverSeedHash
+    ): array {
         if (!preg_match('/^[A-Za-z0-9_-]{16,64}$/D', $requestId)) {
             throw new RuntimeException('The Cedar request identifier is invalid.');
         }
@@ -105,7 +121,7 @@ final class PromexCedarSettlementService
             }
             if ((float) $wager < (float) ($state['min_wager'] ?? INF)
                 || (float) $wager > (float) ($state['max_wager'] ?? -INF)) {
-                throw new RuntimeException('The Cedar wager is outside the licensed game range.');
+                throw new RuntimeException('The Cedar wager is outside the game range.');
             }
             if ((float) $user->balance < (float) $wager) throw new RuntimeException('Insufficient Cedar Coins balance.');
             $roundId = (string) Str::uuid();

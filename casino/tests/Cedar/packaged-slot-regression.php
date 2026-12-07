@@ -13,7 +13,7 @@ namespace VanguardLTE\Services {
             ++self::$calls;
             return ['server_seed_hash'=>str_repeat('a',64),'client_seed'=>'fixture','nonce'=>1,
                 'presentation'=>['rows'=>3,'reels'=>5,'lines'=>20,'wild'=>1,'symbols'=>['1'=>'wild'],
-                    'published_rtp'=>92,'min_wager'=>'0.20','max_wager'=>'100.00']];
+                    'math_version'=>'fixture','published_rtp'=>92,'min_wager'=>'0.20','max_wager'=>'100.00']];
         }
     }
 }
@@ -33,9 +33,7 @@ namespace {
     $service = new \VanguardLTE\Services\CedarSlotService();
     $result = $service->handle(\Illuminate\Http\Request::create('/', 'POST', ['action'=>'init']), 'Cedarcules');
     if (($result['status'] ?? '') !== 'success' || count($result['assets']['symbols'] ?? []) !== 10) throw new \RuntimeException('Remote init failed');
-    if (!str_starts_with($result['assets']['symbols'][1], '/cedar/games/Cedarcules/')) throw new \RuntimeException('Wrong hosted asset URL');
-    \VanguardLTE\Services\PromexCedarCatalogService::$entitled = false;
-    $denied = $service->handle(\Illuminate\Http\Request::create('/', 'POST', ['action'=>'init']), 'Cedarcules');
-    if (($denied['status'] ?? '') !== 'error' || \VanguardLTE\Services\PromexCedarSettlementService::$calls !== 1) throw new \RuntimeException('Missing catalog entitlement was not blocked');
-    echo "PASS: slot dispatch/init without local manifests; hosted artwork; entitlement denial. No network/wagers.\n";
+    if (!str_starts_with($result['assets']['symbols'][1], '/CedarGames/Cedarcules/')) throw new \RuntimeException('Wrong hosted asset URL');
+    if (\VanguardLTE\Services\PromexCedarSettlementService::$calls !== 1) throw new \RuntimeException('Unexpected settlement initialization count');
+    echo "PASS: packaged slot initializes with same-origin assets.\n";
 }

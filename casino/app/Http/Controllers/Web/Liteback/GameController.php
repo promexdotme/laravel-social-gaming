@@ -146,7 +146,7 @@ class GameController extends Controller
         }
         $legacyService = new \VanguardLTE\Services\LegacyCompatibilityService();
         $legacyEnabled = $legacyService->enabled();
-        $legacyCdnAvailable = \VanguardLTE\Services\LicenseService::canUseCdnGames();
+        $legacyCdnAvailable = false;
         try {
             $legacyDiscovered = \Illuminate\Support\Facades\Cache::remember(
                 'legacy-compatibility:discovery:v1', 60, fn () => $legacyService->discover()

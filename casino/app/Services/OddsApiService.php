@@ -36,46 +36,15 @@ class OddsApiService
         $provider = function_exists('settings')
             ? settings('sportsbook_api_provider', 'promex')
             : 'promex';
-        $hubUrl = rtrim((string) config('licensing.hub_url', LicenseService::DEFAULT_SERVER), '/');
-
-        // 1. Try Central Service Hub (Pre-cached odds via Redis)
         if ($provider === 'promex') {
-            if (!LicenseService::canUseCentralOdds()) {
-                Log::info("[OddsApiService] Sportsbook hub feed skipped: license inactive or sportsbook module not included.");
-                return $this->failedResult('PROMEX Sports API access requires an active sportsbook license.');
-            }
             try {
-                $path = '/api/service/sports/odds';
-                $hubResponse = Http::timeout(6)
-                    ->withOptions((array) config('licensing.hub_http_options', ['allow_redirects' => false]))
-                    ->withHeaders(PromexInstallationService::signedHeaders('GET', $path))
-                    ->get("{$hubUrl}/sports/odds");
-
-                if ($hubResponse->successful()) {
-                    $hubData = $hubResponse->json();
-                    if (!empty($hubData['fixtures']) && is_array($hubData['fixtures'])) {
-                        foreach ($hubData['fixtures'] as $fix) {
-                            $this->saveFixture($fix, $fix['sport_key'] ?? 'soccer_epl', $fix['sport_title'] ?? 'Live Match');
-                            $totalSynced++;
-                        }
-                        if ($totalSynced > 0) {
-                            if (function_exists('settings')) {
-                                settings(['sports_last_sync' => now()->toDateTimeString()]);
-                            }
-                            return [
-                                'success' => true,
-                                'synced_count' => $totalSynced,
-                                'synced_at' => now()->toDateTimeString(),
-                                'provider' => 'promex',
-                            ];
-                        }
-                    }
+                foreach (LocalSportsFeed::fixtures() as $fixture) {
+                    $this->saveFixture($fixture, $fixture['sport_key'] ?? 'soccer_epl', $fixture['sport_title'] ?? 'Live Match');
+                    ++$totalSynced;
                 }
-
-                $message = is_array($hubData ?? null) && is_string($hubData['message'] ?? null)
-                    ? $hubData['message']
-                    : 'The PROMEX Sports API returned no fixtures.';
-                return $this->failedResult($message);
+                if (!$totalSynced) return $this->failedResult('The odds provider returned no fixtures.');
+                settings(['sports_last_sync' => now()->toDateTimeString()]);
+                return ['success' => true, 'synced_count' => $totalSynced, 'synced_at' => now()->toDateTimeString(), 'provider' => 'promex'];
             } catch (\Throwable $e) {
                 Log::warning("[Sportsbook Hub] Central cache unavailable: " . $e->getMessage());
                 return $this->failedResult('The PROMEX Sports API is temporarily unavailable.');
@@ -83,10 +52,10 @@ class OddsApiService
         }
 
         if (empty($this->apiKey)) {
-            return $this->failedResult('Add a The Odds API key or select PROMEX Licensed API.');
+            return $this->failedResult('Configure your Odds API key.');
         }
 
-        // 2. Direct Upstream API (The Odds API) or Local Generator
+        // 2. Direct Upstream API (The Odds API)
         foreach ($sportsToSync as $sportKey => $sportTitle) {
             try {
                 if (!empty($this->apiKey)) {
@@ -107,14 +76,15 @@ class OddsApiService
                     }
                 }
 
-                // Fallback to offline pre-match generator if API unavailable
-                $this->seedMockFixtures($sportKey, $sportTitle);
-                $totalSynced += 3;
+                Log::warning("Odds fetch failed for {$sportKey}.");
             } catch (\Exception $e) {
                 Log::error("[The Odds API Exception] {$e->getMessage()}");
-                $this->seedMockFixtures($sportKey, $sportTitle);
-                $totalSynced += 3;
+
             }
+        }
+
+        if ($totalSynced === 0) {
+            return $this->failedResult('The odds provider returned no fixtures.');
         }
 
         if (function_exists('settings')) {
@@ -183,52 +153,7 @@ class OddsApiService
                 'odds_home' => $oddsHome,
                 'odds_draw' => str_contains($sportKey, 'soccer') ? $oddsDraw : null,
                 'odds_away' => $oddsAway,
-                'status' => 'upcoming',
             ]
         );
-    }
-
-    /**
-     * Seed realistic pre-match fixtures if API key is rate-limited or offline
-     */
-    protected function seedMockFixtures(string $sportKey, string $sportTitle)
-    {
-        $samples = [
-            'soccer_uefa_champs_league' => [
-                ['Real Madrid', 'Manchester City', 2.45, 3.40, 2.80],
-                ['Bayern Munich', 'Paris Saint-Germain', 2.10, 3.60, 3.20],
-                ['FC Barcelona', 'Inter Milan', 1.85, 3.50, 4.00],
-            ],
-            'soccer_epl' => [
-                ['Arsenal', 'Chelsea', 1.95, 3.40, 3.80],
-                ['Liverpool', 'Manchester United', 1.75, 3.80, 4.20],
-            ],
-            'basketball_nba' => [
-                ['Boston Celtics', 'Los Angeles Lakers', 1.65, null, 2.25],
-                ['Golden State Warriors', 'Denver Nuggets', 1.90, null, 1.90],
-            ]
-        ];
-
-        $list = $samples[$sportKey] ?? [
-            ['Home Stars', 'Away Legends', 1.90, 3.10, 2.00]
-        ];
-
-        foreach ($list as $idx => $m) {
-            $mId = "mock_" . $sportKey . "_" . ($idx + 1);
-            SportsMatch::updateOrCreate(
-                ['match_id' => $mId],
-                [
-                    'sport_key' => $sportKey,
-                    'sport_title' => $sportTitle,
-                    'home_team' => $m[0],
-                    'away_team' => $m[1],
-                    'start_time' => now()->addHours($idx + 2)->setTimezone('UTC'),
-                    'odds_home' => $m[2],
-                    'odds_draw' => $m[3],
-                    'odds_away' => $m[4],
-                    'status' => 'upcoming',
-                ]
-            );
-        }
     }
 }

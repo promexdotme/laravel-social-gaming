@@ -1,6 +1,8 @@
 <?php 
 namespace VanguardLTE\Http\Controllers\Api
 {
+    use Illuminate\Support\Facades\Response;
+
     include_once(base_path() . '/app/ShopCore.php');
     include_once(base_path() . '/app/ShopGame.php');
     abstract class ApiController extends \VanguardLTE\Http\Controllers\Controller

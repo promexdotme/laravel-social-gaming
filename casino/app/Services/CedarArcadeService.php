@@ -8,7 +8,7 @@ use RuntimeException;
 use VanguardLTE\User;
 use VanguardLTE\StatGame;
 
-/** The operator owns money; only signed Hub commands can advance a round. */
+/** Wallet and engine state advance together. */
 final class CedarArcadeService {
     public const GAMES = ['CedarCrash','CedarPlinko','CedarMines','CedarTower','CedarKeno','CedarWheel','CedarDice','CedarLimbo','CedarBlackjack','CedarHiLo'];
     private const BETS = ['bet','play','roll','spin','drop'];
@@ -20,6 +20,28 @@ final class CedarArcadeService {
         } catch (RuntimeException $e) { return ['status'=>'error','message'=>$e->getMessage()]; }
     }
     public function command(int $userId, string $game, array $input): array {
+        return DB::transaction(fn () => $this->processCommand($userId, $game, $input), 5);
+    }
+
+    public function settleCrash(int $userId, string $roundId): void
+    {
+        DB::transaction(function () use ($userId, $roundId) {
+            User::whereKey($userId)->lockForUpdate()->firstOrFail();
+            if (!DB::table('cedar_rounds')->where('id', $roundId)->where('status', 'active')->exists()) {
+                return;
+            }
+            $result = $this->processCommand($userId, 'CedarCrash', [
+                'action' => 'status',
+                'command_id' => bin2hex(random_bytes(16)),
+                'bet_id' => $roundId,
+            ], true);
+            if ($result['status'] === 'error') {
+                throw new RuntimeException($result['message']);
+            }
+        }, 5);
+    }
+
+    private function processCommand(int $userId, string $game, array $input, bool $scheduled = false): array {
         $id=$input['command_id']??''; $action=$input['action']??'init';
         if (!in_array($game,self::GAMES,true) || !is_string($id) || !preg_match('/^[a-f0-9]{32}$/D',$id)
             || !is_string($action)) throw new RuntimeException('Invalid arcade command.');
@@ -29,9 +51,9 @@ final class CedarArcadeService {
             if ($pending && $pending->command_id!==$id) $this->command($userId,$game,json_decode($pending->input,true,32,JSON_THROW_ON_ERROR));
         }
         $hash=hash('sha256',json_encode($input,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
-        $prepared=DB::transaction(function() use($userId,$game,$input,$id,$action,$hash) {
+        $prepared=DB::transaction(function() use($userId,$game,$input,$id,$action,$hash,$scheduled) {
             $user=User::whereKey($userId)->lockForUpdate()->firstOrFail();
-            if ($user->is_blocked || $user->status!=='Active') throw new RuntimeException('This account cannot play.');
+            if (!$scheduled && ($user->is_blocked || $user->status!=='Active')) throw new RuntimeException('This account cannot play.');
             $query=DB::table('cedar_arcade_commands')->where('user_id',$userId)->where('game',$game);
             $old=(clone $query)->where('command_id',$id)->first();
             if ($old) {

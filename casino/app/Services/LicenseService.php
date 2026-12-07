@@ -26,125 +26,18 @@ class LicenseService
         . "-----END PUBLIC KEY-----";
 
     /** Cache signed envelopes, never a mutable "active" flag. Revalidate every read. */
+    /** Compatibility response for extensions built against 2.0. */
     public static function getStatus(bool $forceRefresh = false): array
     {
-        $key = (string)(function_exists('settings') ? settings('license_key', '') : '');
-        $key = trim($key !== '' ? $key : (string)env('LICENSE_KEY', ''));
-        $domain = self::licensedDomain();
-        $cacheKey = self::CACHE_KEY . ':v3:' . hash('sha256', self::runtimeProfile() . '|' . $domain . '|' . $key);
-        if ($key === '' || $domain === '') {
-            return self::denied($key, $domain, 'License key and a valid APP_URL are required.');
-        }
-        if ($forceRefresh) {
-            Cache::forget($cacheKey);
-        }
-        $cached = Cache::get($cacheKey);
-        if (is_array($cached)) {
-            $claims = SignedLicenseCertificate::verify($cached, (string)config('licensing.public_key', self::PROMEX_PUBLIC_KEY), $key, $domain, time(), !empty($cached['_offline']));
-            if ($claims !== null) {
-                return self::present($claims, $key, !empty($cached['_offline']));
-            }
-            Cache::forget($cacheKey);
-        }
-        try {
-            $response = Http::timeout(6)->withOptions((array) config('licensing.hub_http_options', ['allow_redirects' => false]))->withHeaders([
-                'X-License-Key' => $key, 'X-Domain' => $domain, 'Accept' => 'application/json',
-            ])->post(rtrim((string) config('licensing.hub_url', self::DEFAULT_SERVER), '/') . '/license/check', [
-                'license_key' => $key, 'domain' => $domain, 'app_version' => '2.5.0', 'certificate_version' => 1,
-            ]);
-            if ($response->successful()) {
-                $data = $response->json();
-                $claims = is_array($data) ? SignedLicenseCertificate::verify($data, (string)config('licensing.public_key', self::PROMEX_PUBLIC_KEY), $key, $domain, time()) : null;
-                if ($claims !== null) {
-                    $envelope = ['signed_payload' => $data['signed_payload'], 'signature' => $data['signature']];
-                    self::saveLocalCert($envelope);
-                    Cache::put($cacheKey, $envelope, max(1, $claims['refresh_after'] - time()));
-                    return self::present($claims, $key, false);
-                }
-                self::deleteLocalCert();
-                return self::denied($key, $domain, 'Invalid, expired, or mismatched signed license certificate.');
-            }
-            // Only genuine availability failures qualify for previously signed offline grace.
-            if ($response->status() !== 429 && $response->status() < 500) {
-                self::deleteLocalCert();
-                return self::denied($key, $domain, 'License authority denied verification.');
-            }
-        } catch (\Illuminate\Http\Client\ConnectionException $e) {
-            Log::warning('[LicenseService] License authority unavailable.');
-        } catch (\Throwable $e) {
-            Log::error('[LicenseService] License verification failed.');
-            return self::denied($key, $domain, 'License verification failed.');
-        }
-        $path = self::getCertPath();
-        $envelope = is_file($path) ? json_decode((string)file_get_contents($path), true) : null;
-        $claims = is_array($envelope) ? SignedLicenseCertificate::verify($envelope, (string)config('licensing.public_key', self::PROMEX_PUBLIC_KEY), $key, $domain, time(), true) : null;
-        if ($claims === null) {
-            return self::denied($key, $domain, 'No valid offline certificate; reconnect to verify your license.');
-        }
-        $envelope['_offline'] = true;
-        Cache::put($cacheKey, $envelope, min(60, max(1, $claims['grace_deadline'] - time())));
-        return self::present($claims, $key, true);
+        return ['status' => 'standalone', 'domain' => self::licensedDomain(),
+            'plan' => 'Self-hosted', 'features' => [], 'license_key' => '', 'games' => null,
+            'valid_until' => null, 'days_left' => null, 'message' => 'No activation required.'];
     }
 
     public static function licensedDomain(): string
     {
         $host = parse_url((string)config('app.url', ''), PHP_URL_HOST);
         return is_string($host) ? strtolower(rtrim($host, '.')) : '';
-    }
-
-    protected static function getCertPath(): string
-    {
-        $suffix = self::runtimeProfile() === 'local' ? '.local' : '';
-        return storage_path('framework/license' . $suffix . '.cert');
-    }
-
-    private static function runtimeProfile(): string
-    {
-        return config('licensing.runtime_profile', 'live') === 'local' ? 'local' : 'live';
-    }
-
-    protected static function saveLocalCert(array $envelope): void
-    {
-        $path = self::getCertPath();
-        $temp = $path . '.' . bin2hex(random_bytes(8)) . '.tmp';
-        try {
-            if (file_put_contents($temp, json_encode($envelope, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
-                throw new \RuntimeException('Certificate write failed');
-            }
-            @chmod($temp, 0600);
-            if (!rename($temp, $path)) {
-                throw new \RuntimeException('Certificate replacement failed');
-            }
-        } finally {
-            if (is_file($temp)) { @unlink($temp); }
-        }
-    }
-
-    protected static function deleteLocalCert(): void
-    {
-        $path = self::getCertPath();
-        if (is_file($path)) { @unlink($path); }
-    }
-
-    private static function present(array $claims, string $key, bool $offline): array
-    {
-        $deadline = $offline ? $claims['grace_deadline'] : $claims['refresh_after'];
-        return array_merge($claims, [
-            'license_key' => $key, 'valid_until' => gmdate('c', $claims['expires_at']),
-            'days_left' => max(0, (int)ceil(($claims['expires_at'] - time()) / 86400)),
-            'access_deadline' => $deadline, 'offline' => $offline,
-            'plan' => (string)($claims['plan'] ?? 'Licensed') . ($offline ? ' (Offline Grace)' : ''),
-            'has_full_pack' => in_array('all', $claims['features'], true) || in_array('full_pack', $claims['features'], true),
-            'message' => $offline ? 'Using verified, fixed offline grace.' : 'Signed license verified.',
-            'renew_url' => 'https://promex.me', 'checked_at' => gmdate('c'),
-        ]);
-    }
-
-    private static function denied(string $key, string $domain, string $message): array
-    {
-        return ['status' => 'unverified', 'plan' => 'Verification Required', 'license_key' => $key,
-            'domain' => $domain, 'valid_until' => null, 'days_left' => 0, 'features' => [],
-            'has_full_pack' => false, 'message' => $message, 'renew_url' => 'https://promex.me', 'checked_at' => gmdate('c')];
     }
 
     public static function hasFeature(string $feature): bool
@@ -156,24 +49,7 @@ class LicenseService
 
     public static function canPlayGame(string $game): bool
     {
-        if (!preg_match('/^[A-Za-z0-9_]+$/D', $game)) { return false; }
-        $status = self::getStatus();
-        $features = $status['features'] ?? [];
-        // The authority normalizes its signed "*" game grant to null. That is
-        // an explicit suite-wide game entitlement, not a missing entitlement.
-        $unrestrictedGames = !array_key_exists('games', $status) || $status['games'] === null;
-        $licensedGames = is_array($status['games'] ?? null) ? $status['games'] : [];
-        // First-party remakes are licensed as local runtime content for the
-        // signed domain; they do not require a new per-title certificate.
-        $isCedarRemake = class_exists(CedarGameRegistry::class) && CedarGameRegistry::isRegisteredSlot($game);
-        $gameAllowed = $unrestrictedGames || in_array($game, $licensedGames, true) || $isCedarRemake;
-        $runtimeAllowed = $unrestrictedGames
-            || in_array('all', $features, true)
-            || in_array('local_slots', $features, true)
-            || in_array('full_pack', $features, true);
-        return ($status['status'] ?? '') === 'active'
-            && $gameAllowed
-            && $runtimeAllowed;
+        return preg_match('/^[A-Za-z0-9_]+$/D', $game) === 1;
     }
 
     /**

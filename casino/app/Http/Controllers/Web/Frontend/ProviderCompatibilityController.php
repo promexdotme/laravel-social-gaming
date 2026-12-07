@@ -24,7 +24,7 @@ final class ProviderCompatibilityController extends Controller
         $host = $request->getHost();
 
         return response()->json([
-            'port' => $port . '/slots',
+            'port' => $port . ($request->is('games/socket_config2.json') ? '/websocket' : '/slots'),
             'listen_port' => $port,
             'host' => $host,
             'prefix' => $secure ? 'https://' : 'http://',

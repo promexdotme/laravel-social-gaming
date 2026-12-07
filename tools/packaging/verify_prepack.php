@@ -6,7 +6,10 @@ function verifyPrepack(string $archive, string $root): void
     $zip = new ZipArchive();
     if ($zip->open($archive) !== true) { throw new RuntimeException('Cannot read prepack'); }
     try {
-        $required = ['.htaccess', 'install.php', 'install.sql', 'UPGRADE.md', 'PATCHES.md', 'VERSION', 'LICENSE',
+        $required = ['.htaccess', 'install.php', 'install.sql', 'UPGRADE.md', 'PATCHES.md', 'VERSION', 'LICENSE', 'UPDATE.md', 'CEDAR/README.md', 'casino/.env.example',
+            'casino/resources/cedar/outcome.php', 'casino/resources/cedar/math/Cedarcules.json',
+            'casino/resources/cedar/arcade/Engine.php',
+            'casino/database/migrations/2026_12_06_000001_create_cedar_engine_states.php',
             'casino/app/Support/InstallerPhpCli.php',
             'casino/app/Services/WhatsAppService.php', 'casino/app/Services/DeliveryGatewaySettings.php',
             'casino/app/Http/Controllers/Web/Frontend/Auth/MultiAuthController.php',
@@ -63,7 +66,7 @@ function verifyPrepack(string $archive, string $root): void
             if (preg_match('~^(?:clients377live|CedarGames)/~', $name)) {
                 throw new RuntimeException('Protected Cedar source in customer package: '.$name);
             }
-            if (preg_match('~(^|/)(\.env(?:\.[^/]*)?|\.git)(/|$)|^localscripts/|^tools/|^casino/tests/|\.(?:zip|bak|old|orig|save|swp)$|^js/(?:mock-websocket|ws-bridge)\.(?:js|wasm)$|^casino/bootstrap/cache/.*\.php$|^casino/storage/framework/license\.cert(?:\.|$)|^casino/storage/framework/(cache|sessions|views)/(?!.*\.gitkeep$)|^casino/storage/app/updates/~', $name)) {
+            if ($name !== 'casino/.env.example' && preg_match('~(^|/)(\.env(?:\.[^/]*)?|\.git)(/|$)|^localscripts/|^tools/|^casino/tests/|\.(?:zip|bak|old|orig|save|swp)$|^js/(?:mock-websocket|ws-bridge)\.(?:js|wasm)$|^casino/bootstrap/cache/.*\.php$|^casino/storage/framework/license\.cert(?:\.|$)|^casino/storage/framework/(cache|sessions|views)/(?!.*\.gitkeep$)|^casino/storage/app/updates/~', $name)) {
                 throw new RuntimeException('Forbidden development/runtime file in prepack: ' . $name);
             }
             if (preg_match('~^casino/vendor/.+/(?:tests?|test_files|docs?)/~i', $name)

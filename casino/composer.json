@@ -14,7 +14,7 @@
     "type": "project",
     "repositories": [],
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "anlutro/l4-settings": "^1.0",
         "bacon/bacon-qr-code": "^2.0",
         "barryvdh/laravel-debugbar": "^4.0",
@@ -81,7 +81,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.3.0"
+            "php": "8.5.0"
         },
         "preferred-install": "dist",
         "sort-packages": true,

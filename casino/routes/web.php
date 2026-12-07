@@ -153,6 +153,8 @@ Route::namespace ('Frontend')->middleware(['siteisclosed', 'checker'])->group(fu
     // Legacy provider launchers request this once from the root domain before
     // constructing a WebSocket. Generate a same-origin, licensed bridge target
     // instead of exposing the retired external socket host/ports.
+    Route::get('games/socket_config.json', 'ProviderCompatibilityController@socketConfig');
+    Route::get('games/socket_config2.json', 'ProviderCompatibilityController@socketConfig');
     Route::get('socket_config.json', [
         'as' => 'frontend.provider.socket_config',
         'uses' => 'ProviderCompatibilityController@socketConfig',
@@ -394,19 +396,10 @@ Route::prefix('liteback')
         // Store, Add-ons & License Hub
         Route::prefix('store')->group(function () {
             Route::get('/', ['as' => 'liteback.store.index', 'uses' => 'StoreController@index']);
-            Route::post('/license', ['as' => 'liteback.store.update_license', 'uses' => 'StoreController@updateLicense']);
-            Route::post('/refresh', ['as' => 'liteback.store.refresh_license', 'uses' => 'StoreController@refreshLicense']);
-            Route::post('/archives-drive-access', ['as' => 'liteback.store.archives_drive_access', 'uses' => 'StoreController@requestArchivesDriveAccess']);
-            Route::post('/install', ['as' => 'liteback.store.install_pack', 'uses' => 'StoreController@installPack']);
-            Route::post('/apply-update', ['as' => 'liteback.store.apply_update', 'uses' => 'StoreController@applyUpdate']);
         });
         Route::prefix('maintenance')->group(function () {
             Route::get('/', ['as' => 'liteback.maintenance.index', 'uses' => 'MaintenanceController@index']);
             Route::post('/backup', ['as' => 'liteback.maintenance.backup', 'uses' => 'MaintenanceController@backup']);
             Route::get('/backup/{name}', ['as' => 'liteback.maintenance.backup.download', 'uses' => 'MaintenanceController@downloadBackup']);
-            Route::post('/fetch', ['as' => 'liteback.maintenance.fetch', 'uses' => 'MaintenanceController@fetch']);
-            Route::post('/install', ['as' => 'liteback.maintenance.install', 'uses' => 'MaintenanceController@install']);
-            Route::get('/package', ['as' => 'liteback.maintenance.package', 'uses' => 'MaintenanceController@package']);
-            Route::post('/verify-legacy', ['as' => 'liteback.maintenance.verify-legacy', 'uses' => 'MaintenanceController@verifyLegacy']);
         });
     });

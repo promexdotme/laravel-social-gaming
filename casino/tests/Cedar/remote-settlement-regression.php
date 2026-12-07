@@ -81,22 +81,12 @@ $client->failNext = true;
 $requestId = str_repeat('R', 24);
 try {
     $service->settle(1, 'Cedarcules', $requestId, '10.00', 'browser-seed', $init['server_seed_hash']);
-    remoteSettlementCheck(false, 'ambiguous failure leaves a recoverable reservation');
+    remoteSettlementCheck(false, 'failed outcome rolls back the reservation');
 } catch (RuntimeException) {
     remoteSettlementCheck(
-        (float) User::find(1)->balance === 990.0
-        && DB::table('cedar_rounds')->where('request_id', $requestId)->where('status', 'pending')->count() === 1,
-        'ambiguous failure leaves a recoverable reservation'
-    );
-}
-
-try {
-    $service->settle(1, 'Cedarcules', str_repeat('S', 24), '10.00', 'browser-seed', $init['server_seed_hash']);
-    remoteSettlementCheck(false, 'a second request cannot bypass a pending reservation');
-} catch (RuntimeException) {
-    remoteSettlementCheck(
-        (float) User::find(1)->balance === 990.0 && DB::table('cedar_rounds')->where('status', 'pending')->count() === 1,
-        'a second request cannot bypass a pending reservation'
+        (float) User::find(1)->balance === 1000.0
+        && DB::table('cedar_rounds')->where('request_id', $requestId)->where('status', 'pending')->count() === 0,
+        'failed outcome rolls back the reservation'
     );
 }
 

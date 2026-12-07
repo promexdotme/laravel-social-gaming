@@ -12,7 +12,7 @@ use VanguardLTE\Services\DeliveryGatewaySettings;
 use VanguardLTE\Services\WhatsAppService;
 $service = new WhatsAppService();
 $check = function ($ok, $name) { if (!$ok) throw new RuntimeException($name); echo "PASS: $name\n"; };
-$check(DeliveryGatewaySettings::provider('whatsapp') === 'promex', 'Fresh settings default to PROMEX');
+$check(DeliveryGatewaySettings::provider('whatsapp') === 'meta', 'Fresh settings use the operator Meta configuration');
 putenv('WHATSAPP_MODE=devmode');
 $environment = 'local';
 $check(!$service->isDevelopmentMode(), 'Legacy environment override cannot enable simulation');

@@ -18,44 +18,12 @@ final class MaintenanceController extends Controller
             return $next($request);
         });
     }
-    public function index(Request $request, PatchManager $manager)
+    public function index()
     {
-        $licensed = LicenseService::isLicensed(); $demo = $manager->demo();
-        $state = $manager->state(); $version = UpdaterService::getCurrentVersion();
-        $preview = null; $catalog = []; $catalogError = null;
-        if (($licensed || $demo) && $request->session()->has('patch.token')) {
-            try { $preview = $manager->preview($manager->package($request->session()->get('patch.token'))); }
-            catch (\Throwable $e) { $catalogError = $e->getMessage(); }
-        }
-        if (($licensed || $demo) && $request->boolean('check')) {
-            try { $catalog = $manager->catalog(); } catch (\Throwable $e) { $catalogError = $e->getMessage(); }
-        }
         $backups = array_reverse(glob(storage_path('app/manual-backups/backup-*.zip')) ?: []);
-        return view('liteback.maintenance.index', compact('licensed', 'demo', 'state', 'version', 'preview', 'catalog', 'catalogError', 'backups'));
+        return view('liteback.maintenance.index', ['version' => config('app.version'), 'backups' => $backups]);
     }
-    public function fetch(Request $request, PatchManager $manager)
-    {
-        $request->validate(['slug' => 'required|string|max:96']);
-        return $this->action(function () use ($request, $manager) {
-            $stage = $manager->fetch($request->input('slug'));
-            $request->session()->put('patch', ['token' => $stage['token'], 'sha256' => $stage['sha256']]);
-            return 'Patch downloaded. Review it below.';
-        });
-    }
-    public function install(Request $request, PatchManager $manager)
-    {
-        return $this->action(fn () => $manager->install((string) $request->session()->get('patch.token'), (string) $request->session()->get('patch.sha256')));
-    }
-    public function verifyLegacy(Request $request, PatchManager $manager)
-    {
-        return $this->action(fn () => $manager->verifyLegacy((string) $request->session()->get('patch.token')));
-    }
-    public function package(Request $request, PatchManager $manager)
-    {
-        $manager->authorize(); $file = $manager->package((string) $request->session()->get('patch.token'));
-        abort_unless(str_starts_with($manager->preview($file)['manifest']['component'], 'legacy:'), 403);
-        return response()->download($file, 'reviewed-patch.zip', ['Cache-Control' => 'no-store']);
-    }
+
     public function backup(ManualBackupService $backup)
     {
         return $this->action(fn () => 'Backup ready: ' . $backup->create() . '. Download it below.');

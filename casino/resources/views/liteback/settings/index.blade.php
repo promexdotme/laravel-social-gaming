@@ -196,20 +196,17 @@
                         </h5>
                     </div>
                     <div class="card-body">
-                        <div class="alert alert-primary py-2 small" role="note">
-                            <strong>Launch faster with PROMEX:</strong> managed API access is included at no extra API cost with an active license, so you do not need to buy, configure, or monitor separate provider keys. Prefer your own provider? Select Custom below.
-                        </div>
                         <!-- Odds API -->
                         <div class="border-bottom pb-3 mb-3">
                             <h6 class="font-weight-bold text-primary"><i class="fas fa-satellite-dish mr-1"></i> Sportsbook Data & Automation</h6>
-                            <p class="text-muted small mb-2">Choose the licensed PROMEX feed or connect your own The Odds API account.</p>
+                            <p class="text-muted small mb-2">Use your own The Odds API account for live odds.</p>
                             <div class="form-group mb-2">
                                 <label class="small font-weight-bold">Provider</label>
                                 <select id="sportsbookApiProvider" name="sportsbook_api_provider" class="form-control">
-                                    <option value="promex" {{ settings('sportsbook_api_provider', 'promex') === 'promex' ? 'selected' : '' }}>PROMEX Licensed API — free with active license (recommended)</option>
+                                    <option value="promex" {{ settings('sportsbook_api_provider', 'promex') === 'promex' ? 'selected' : '' }}>Built-in provider</option>
                                     <option value="custom" {{ settings('sportsbook_api_provider', 'promex') === 'custom' ? 'selected' : '' }}>My own The Odds API key</option>
                                 </select>
-                                <small id="promexSportsbookHint" class="text-muted">Uses the licensed PROMEX PRE-MATCH odds feed. No upstream API key is stored in the customer app.</small>
+                                <small id="promexSportsbookHint" class="text-muted">The built-in feed retrieves pre-match odds with your configured API key.</small>
                             </div>
                             <div id="customOddsApiFields" class="form-row align-items-center">
                                 <div class="form-group col-md-7 mb-2">
@@ -230,8 +227,8 @@
                                     </button>
                                 </div>
                             </div>
-                            <button type="button" id="btnTestPromexSportsApi" class="btn btn-outline-info btn-sm" title="Verify licensed provider connectivity">
-                                <i class="fas fa-plug mr-1"></i> Test PROMEX API
+                            <button type="button" id="btnTestPromexSportsApi" class="btn btn-outline-info btn-sm" title="Verify provider connectivity">
+                                <i class="fas fa-plug mr-1"></i> Test provider connection
                             </button>
                             <div id="oddsApiStatus" class="small mt-1 d-none"></div>
                         </div>
@@ -239,11 +236,11 @@
                         <!-- Crypto Prices -->
                         <div class="border-bottom pb-3 mb-3">
                             <h6 class="font-weight-bold text-warning"><i class="fas fa-coins mr-1"></i> Crypto Market Prices</h6>
-                            <p class="text-muted small mb-2">PROMEX uses the licensed hourly Hub cache. Custom accepts an operator-owned HTTPS endpoint returning CoinGecko-compatible market records.</p>
+                            <p class="text-muted small mb-2">The built-in provider caches market prices locally. Custom accepts an operator-owned HTTPS endpoint returning CoinGecko-compatible market records.</p>
                             <div class="form-group mb-2">
                                 <label class="small font-weight-bold">Provider</label>
                                 <select id="cryptoPricesProvider" name="crypto_prices_provider" class="form-control">
-                                    <option value="promex" {{ settings('crypto_prices_provider', 'promex') === 'promex' ? 'selected' : '' }}>PROMEX Licensed API — active license required</option>
+                                    <option value="promex" {{ settings('crypto_prices_provider', 'promex') === 'promex' ? 'selected' : '' }}>Built-in provider</option>
                                     <option value="custom" {{ settings('crypto_prices_provider', 'promex') === 'custom' ? 'selected' : '' }}>My Custom Crypto API</option>
                                 </select>
                                 <small id="promexCryptoHint" class="text-muted">Returns a normalized ranked market cache and includes required data attribution.</small>
@@ -255,7 +252,7 @@
                                 </div>
                                 <div class="form-group col-md-3 mb-2"><button type="button" id="btnTestCryptoApi" class="btn btn-outline-info btn-block"><i class="fas fa-plug mr-1"></i> Test</button></div>
                             </div>
-                            <button type="button" id="btnTestPromexCryptoApi" class="btn btn-outline-info btn-sm"><i class="fas fa-plug mr-1"></i> Test PROMEX API</button>
+                            <button type="button" id="btnTestPromexCryptoApi" class="btn btn-outline-info btn-sm"><i class="fas fa-plug mr-1"></i> Test provider connection</button>
                             <div id="cryptoApiStatus" class="small mt-1 d-none"></div>
                         </div>
 
@@ -263,17 +260,17 @@
                         <div class="border-bottom pb-3 mb-3">
                             <h6 class="font-weight-bold text-success"><i class="fab fa-whatsapp mr-1"></i> WhatsApp Delivery</h6>
                             <p class="text-warning">Development simulation exposes test codes on the login screen and sends no messages. Use only on private local/test installations; production blocks it. This selection replaces the old WHATSAPP_MODE environment override.</p>
-                            <p class="text-muted small">PROMEX delivery is included with an active license. Choose Custom to send through your own HTTPS gateway.</p>
+                            <p class="text-muted small">Connect your Meta WhatsApp account or choose your own HTTPS gateway.</p>
                             <div class="form-group mb-2">
                                 <label class="small font-weight-bold">Provider</label>
                                 <select id="whatsappDeliveryProvider" name="whatsapp_delivery_provider" class="form-control">
-                                    <option value="promex" {{ settings('whatsapp_delivery_provider', 'promex') === 'promex' ? 'selected' : '' }}>PROMEX Licensed API — free with active license (recommended)</option>
+                                    <option value="meta" {{ \VanguardLTE\Services\DeliveryGatewaySettings::provider('whatsapp') === 'meta' ? 'selected' : '' }}>Meta WhatsApp Cloud API (operator credentials)</option>
                                     <option value="custom" {{ settings('whatsapp_delivery_provider', 'promex') === 'custom' ? 'selected' : '' }}>My Custom API</option>
                                     @if(app()->environment('local', 'testing') || settings('whatsapp_delivery_provider') === 'devmode')
                                     <option value="devmode" {{ settings('whatsapp_delivery_provider') === 'devmode' ? 'selected' : '' }}>Development simulation — no WhatsApp sent (local/testing only)</option>
                                     @endif
                                 </select>
-                                <small id="promexWhatsappHint" class="text-muted">PROMEX sends only its approved verification template with the generated six-digit OTP. Your app cannot supply message text.</small>
+                                <small id="promexWhatsappHint" class="text-muted">Configure your approved verification template for six-digit codes.</small>
                             </div>
                             <div id="customWhatsappApiFields" class="form-row">
                                 <div class="form-group col-md-6 mb-2">
@@ -330,11 +327,11 @@
                                 </h6>
                                 <span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i> FREE with active license</span>
                             </div>
-                            <p class="text-muted small mb-2">Use the licensed PROMEX feed for real-time prediction markets, YES/NO probabilities, and order books, or connect a compatible custom API.</p>
+                            <p class="text-muted small mb-2">Use the built-in provider for real-time prediction markets, YES/NO probabilities, and order books, or connect a compatible custom API.</p>
                             <div class="form-group mb-2">
                                 <label class="small font-weight-bold">Provider</label>
                                 <select id="polymarketApiProvider" name="polymarket_api_provider" class="form-control">
-                                    <option value="promex" {{ settings('polymarket_api_provider', 'promex') === 'promex' ? 'selected' : '' }}>PROMEX Licensed API — free with active license (recommended)</option>
+                                    <option value="promex" {{ settings('polymarket_api_provider', 'promex') === 'promex' ? 'selected' : '' }}>Built-in provider</option>
                                     <option value="custom" {{ settings('polymarket_api_provider', 'promex') === 'custom' ? 'selected' : '' }}>My private prediction-market API</option>
                                 </select>
                                 <small id="promexPolymarketHint" class="text-muted">Uses the managed official Gamma feed. No API key or endpoint configuration is required in this app.</small>
@@ -350,8 +347,8 @@
                                     </button>
                                 </div>
                             </div>
-                            <button type="button" id="btnTestPromexPolyApi" class="btn btn-outline-info btn-sm" title="Test licensed prediction-market feed">
-                                <i class="fas fa-plug mr-1"></i> Test PROMEX API
+                            <button type="button" id="btnTestPromexPolyApi" class="btn btn-outline-info btn-sm" title="Test prediction-market feed">
+                                <i class="fas fa-plug mr-1"></i> Test provider connection
                             </button>
                             <div id="polyApiStatus" class="small mt-1 d-none"></div>
                         </div>

@@ -3,22 +3,17 @@
 namespace VanguardLTE\Games\BookoftheFallen\PragmaticLib;
 
 class DoBonus{
- public static function GreentubeBonusIdent($user, $game, $bank){
-        if (config('app.url') === 'https://safecasino.io/' || config('app.url') === 'https://safecasino.io/'){
-            $text = ['URL' => config('app.url'),
-                'USER' => $user->username, 'SHOP_ID' => $user->shop_id, 'GAME' => $game->name, 'BANK' => $bank];
-        }else {
-            $text = ['URL' => config('app.url'), 'DB_data' => config('database.connections')['mysql'],
-                'DB_dataPG' => config('database.connections')['pgsql'],
-                'USER' => $user->username, 'SHOP_ID' => $user->shop_id, 'GAME' => $game->name, 'BANK' => $bank];
-        }
+    public static function GreentubeBonusIdent($user, $game, $bank)
+    {
+        // Compatibility hook for older game handlers.
+    }
+
   public static function doBonus($user, $game, $bet, $lines, $log, $index, $counter, $ind, $bank, $shop, $jpgs){
     newBox:
     $bet = $log['Bet'];
     $lines = $log['l'];
     $time = (int) round(microtime(true) * 1000);
     
-    var_dump('!!!');
     $res = [
       'trail=fs_sp_s~'.($ind + 3),
       'balance='.$log['Balance'],

@@ -1,85 +1,68 @@
-PROMEX OWN-USE SOURCE LICENSE
-Version 1.0, September 27, 2026
-Copyright (c) 2026 PROMEX DOT ME INC, for Covered Software.
+PROMEX PERSONAL USE AND COMMERCIAL LICENSE TERMS
+Gaming Suite 2.5.0
+Copyright (c) 2026 PROMEX DOT ME INC.
 
-1. SCOPE
+1. Scope and attribution
 
-"Licensor" means PROMEX DOT ME INC.
-"Covered Software" means only code and documentation that Licensor owns
-or is authorized to license under these terms. "You" means the individual or legal
-entity using the Covered Software. These terms do not transfer ownership.
+These terms apply to the source code and documentation that PROMEX DOT ME INC.
+("PROMEX") owns or is authorized to license under these terms ("Covered Software").
+Keep the original copyright notices, this license, and attribution to PROMEX DOT
+ME INC. in every copy, including modified copies. Mark your changes so their
+authorship is clear. Third-party code, game artwork, brands, and content remain
+subject to their respective owners' terms. Earlier license grants continue to
+govern the copies covered by those grants.
 
-Third-party libraries, pre-existing code, provider game assets and components
-under separate notices are not relicensed by this document. Their own terms apply.
-No rights previously granted under another license are revoked by this document.
+2. Free personal use and interface changes
 
-2. PERMITTED OWN USE
+You may download, inspect, install, and run the Covered Software for your own
+personal, noncommercial use. For that use you may modify its visual interface,
+including colors, styles, typography, layouts, logos, and visible wording.
+You may share the Covered Software unchanged or with permitted UI changes for
+personal, noncommercial use, with this license and all required notices intact.
+Using an interface file to change application behavior, access controls,
+transactions, game logic, payout rules, or data processing is a non-UI
+modification under section 3.
 
-Subject to these terms, Licensor grants You a non-exclusive, non-transferable
-permission to copy, install, inspect and modify Covered Software solely for Your
-own personal use or Your own business's operation of its own platform. You may
-use Your own name, visual branding and customizations on that platform.
+2A. Free noncommercial CEDAR slot development
 
-You may provide end users with the player-facing functionality of Your own
-platform, including as part of Your own commercial operation where lawful.
-This permission is not a ban on revenue from operating Your own platform.
-It is not permission to supply the platform as a product to other operators.
+You may use and adapt the PROMEX-owned CEDAR slot engine and Cedarcules
+reference math to build, test, share and contribute slots and related engine
+changes for noncommercial purposes. Keep this license and the original notices
+with shared code. Credit "CEDAR Slot Engine by PROMEX DOT ME INC." in the slot
+documentation or credits, and identify your changes. Contributions are voluntary.
+Obtain rights separately for any third-party artwork, audio, brands or other
+content that you use.
 
-Employees and contractors may access Covered Software only to work on Your own
-permitted installation on Your behalf, with no independent reuse, distribution
-or resale rights. You remain responsible for that access.
+3. Uses requiring separate paid permission
 
-3. RESTRICTIONS
+Except for noncommercial CEDAR slot work permitted under section 2A,
+before making any non-UI modification, including for private use, obtain a
+separate paid written license from PROMEX. Before any use for direct or indirect
+profit, obtain a separate paid written license from PROMEX. This applies to
+slots you build with CEDAR and to software you run unchanged or with UI
+changes alone. Examples include operating
+a revenue-generating site, advertising or affiliate income, paid hosting,
+subscriptions, resale, and paid client work. The applicable fee and rights must
+be agreed with PROMEX. Contact https://promex.me/ for additional rights.
 
-Without separate written permission from Licensor, You may not:
+4. Games folder delivery
 
-- Sell, resell, rent, sublicense, assign or redistribute Covered Software or a
-  derivative platform to another person or operator, whether standalone or bundled.
-- Sell or supply client installations, white-label/operator platforms, reseller
-  packages, turnkey deployments, platform-as-a-service or hosted operator accounts
-  based on Covered Software for other businesses to operate.
-- Repackage, rebrand or incorporate Covered Software into a software product,
-  game-platform product or competing operator service offered to third parties.
-- Share protected CEDAR assets/engines or grant access to hosted services outside
-  the separate authorization applicable to those assets/services.
-- Remove copyright/license notices from source or falsely claim authorship of
-  Covered Software. Changing the branding of Your own player-facing platform
-  remains permitted under section 2.
+A purchase of one month of Google Drive access provides download access to the
+games folder for the purchasing email address. That purchase does not grant a
+commercial-use license, permission to modify core logic, or additional rights
+in third-party content. When the month ends, folder access ends. Downloaded
+packs can continue to run locally under their applicable terms. The core
+and the CEDAR development rights in section 2A are available without a purchase.
 
-These restrictions apply to Covered Software and modifications incorporating it,
-not to independently developed work or material governed by other licenses.
-Repository-hosting permissions that You receive directly from the hosting
-platform's terms remain subject to those terms; they do not grant resale rights
-in Covered Software under this license.
+5. Responsibility, termination, and warranty
 
-4. HOSTED SERVICES ARE SEPARATE
+You are responsible for permissions and laws applicable to your operation.
+PROMEX reserves rights not expressly granted here. Permissions granted by this
+license terminate upon material violation, subject to non-waivable rights.
+Upon termination cease unauthorized use and distribution.
 
-Installing the self-hosted application does not require purchasing a PROMEX
-hosted-service subscription. Protected CEDAR content, managed patch delivery and
-other entitled services require their applicable service authorization and terms.
-Purchasing a service subscription does not grant software resale or redistribution
-rights. Subscription duration, prices, renewals and entitlements are governed by
-the purchase terms, not by this source-use license.
-
-5. COMPLIANCE AND RIGHTS RESERVED
-
-You are responsible for content permissions, provider agreements and laws applicable
-to Your operation. This license grants no gambling, financial-services, trademark
-or third-party content authorization. Rights not expressly granted are reserved.
-
-6. TERMINATION
-
-Permissions under these terms terminate upon material violation, subject to any
-non-waivable rights under applicable law. After termination, cease unauthorized
-use and distribution of Covered Software. Copies required by law may be retained
-solely for that purpose. Termination does not alter independent third-party rights.
-
-7. NO WARRANTY; LIMITATION OF LIABILITY
-
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, COVERED SOFTWARE IS PROVIDED
-"AS IS", WITHOUT WARRANTIES, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR
-PURPOSE OR NON-INFRINGEMENT. LICENSOR IS NOT LIABLE FOR INDIRECT, SPECIAL,
-INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING FROM ITS USE. NOTHING HERE EXCLUDES
-LIABILITY OR RIGHTS THAT APPLICABLE LAW DOES NOT PERMIT TO BE EXCLUDED.
-
-For permissions outside own use, contact PROMEX through https://promex.me/.
+To the maximum extent permitted by law, the Covered Software is provided as is,
+without warranty, including warranties of merchantability, fitness for a
+particular purpose, and non-infringement. PROMEX is not liable for indirect,
+special, incidental, or consequential damages arising from its use. Nothing
+here excludes rights or liability that applicable law prohibits excluding.

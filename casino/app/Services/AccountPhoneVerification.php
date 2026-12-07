@@ -17,11 +17,11 @@ class AccountPhoneVerification
         if ((string) settings('enable_whatsapp_otp', '1') !== '1') {
             return 'WhatsApp sign-in is disabled. Enable it in System & API Keys after completing password setup.';
         }
-        if (DeliveryGatewaySettings::provider('whatsapp') === 'promex') {
-            return LicenseService::isLicensed() ? null : 'PROMEX WhatsApp delivery requires an active license. After password setup, activate it in Store & License, or configure your own WhatsApp provider in System & API Keys. A license alone does not guarantee delivery availability.';
+        if (DeliveryGatewaySettings::provider('whatsapp') === 'meta') {
+            return config('whatsapp.token') && config('whatsapp.phone_id') ? null : 'Configure your Meta WhatsApp token and phone number ID.';
         }
         return DeliveryGatewaySettings::customEndpoint('whatsapp') !== '' && DeliveryGatewaySettings::hasSecret('whatsapp')
-            ? null : 'Configure your own WhatsApp endpoint and token in System & API Keys after password setup. Custom delivery does not require a PROMEX license.';
+            ? null : 'Configure your own WhatsApp endpoint and token in System & API Keys after password setup. ';
     }
 
     public function send(Request $request, WhatsAppService $delivery): void
@@ -36,7 +36,7 @@ class AccountPhoneVerification
         RateLimiter::hit($key, 60);
         $request->session()->forget('account_phone_verification');
         $code = WhatsAppService::generateOtp();
-        if (!$delivery->sendOtp($user->phone, $code)) $this->fail('WhatsApp delivery failed. Check provider configuration and, for PROMEX delivery, license/service availability. You can continue using your password.');
+        if (!$delivery->sendOtp($user->phone, $code)) $this->fail('WhatsApp delivery failed. Check provider configuration. You can continue using your password.');
         $request->session()->put('account_phone_verification', [
             'user' => (string) $user->id, 'phone' => $user->phone,
             'hash' => Hash::make($code), 'expires' => time() + 600, 'attempts' => 0,

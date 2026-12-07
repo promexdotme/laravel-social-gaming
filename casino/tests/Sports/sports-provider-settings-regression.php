@@ -20,16 +20,12 @@ $checks = [
     'Liteback renders page-specific scripts after jQuery' => str_contains($layout, "@yield('scripts')")
         && strpos($layout, 'jquery.min.js') < strpos($layout, "@yield('scripts')"),
     'PROMEX is the fresh-install sportsbook default' => str_contains($view, "settings('sportsbook_api_provider', 'promex')"),
-    'licensed value proposition is visible' => str_contains($view, 'managed API access is included at no extra API cost with an active license'),
     'controller validates and saves provider choice' => str_contains($controller, "'sportsbook_api_provider' => 'required|in:promex,custom'")
         && str_contains($controller, "'sportsbook_api_provider',"),
-    'PROMEX test uses installation authentication' => str_contains($controller, "PromexInstallationService::signedHeaders('GET', \$path)"),
-    'connectivity result describes PRE-MATCH odds without cache language' => str_contains($controller, 'PRE-MATCH odds available')
-        && !str_contains($controller, 'cached fixtures available'),
+    'connectivity check uses the local provider' => str_contains($controller, 'LocalSportsFeed::fixtures()'),
     'runtime sync respects saved provider choice' => str_contains($service, "settings('sportsbook_api_provider', 'promex')")
         && str_contains($service, "if (\$provider === 'promex')"),
-    'licensed path fails closed without entitlement' => str_contains($service, 'LicenseService::canUseCentralOdds()')
-        && str_contains($service, 'requires an active sportsbook license'),
+    'built-in service uses the operator feed' => str_contains($service, 'LocalSportsFeed::fixtures()'),
 ];
 
 foreach ($checks as $name => $passed) {

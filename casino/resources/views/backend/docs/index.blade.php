@@ -54,7 +54,7 @@
                 <div class="text-primary font-bold">🔥 Default HOT Games Category:</div>
                 <div>• <strong>Instant Page Load:</strong> The main casino homepage (<code>/</code>) defaults to the <strong>🔥 HOT Games</strong> category, serving 20 featured games for ultra-fast DOM rendering.</div>
                 <div>• <strong>Admin Promotion:</strong> Admins can manage hot games via the admin panel, with an automatic 20-game fallback seed from <code>GetHotNewMyGames::get_hot_games()</code>.</div>
-                <div>• <strong>PHP Readiness:</strong> PHP 8.2, 8.3, 8.4, and 8.5 compatibility with <code>#[\AllowDynamicProperties]</code> annotated across 2,389 game engine classes.</div>
+                <div>• <strong>PHP Readiness:</strong> PHP 8.5 and 8.6 compatibility with <code>#[\AllowDynamicProperties]</code> annotated across 2,389 game engine classes.</div>
             </div>
         </div>
 

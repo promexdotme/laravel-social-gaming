@@ -15,12 +15,12 @@ use VanguardLTE\User;
 final class CedarSlotService
 {
     public const MATH_VERSION = 'cedar-slot-v1';
-    private const REMOTE_GAMES = ['Cedarcules'];
+    private const CORE_MATH_GAMES = ['Cedarcules'];
 
     public function handle(Request $request, string $game): array
     {
         if (!Auth::check()) return $this->error('Sign in to play.');
-        if (in_array($game, self::REMOTE_GAMES, true)) return $this->handleRemote($request, $game);
+        if (in_array($game, self::CORE_MATH_GAMES, true)) return $this->handleRemote($request, $game);
         try {
             return DB::transaction(function () use ($request, $game) {
                 $manifest = CedarGameRegistry::manifest($game);
@@ -50,15 +50,6 @@ final class CedarSlotService
         try {
             $manifest = config('cedar_slots.' . $game);
             if (!is_array($manifest)) throw new \RuntimeException('Cedar game integration is not registered.');
-            $catalog = (new PromexCedarCatalogService())->catalog();
-            $entitled = false;
-            foreach ($catalog['games'] as $entry) {
-                if (($entry['id'] ?? null) === $game && ($entry['manifest']['engine'] ?? null) === 'slot') {
-                    $entitled = true;
-                    break;
-                }
-            }
-            if (!$entitled) throw new \RuntimeException('This Cedar slot is not available for this installation.');
             $action = $request->input('action', 'init');
             if ($action === 'init') return $this->remoteInit((int) Auth::id(), $game, $manifest);
             if ($action === 'spin') return $this->remoteSpin($request, (int) Auth::id(), $game);
@@ -89,21 +80,21 @@ final class CedarSlotService
             'min_bet' => (float) $presentation['min_wager'], 'max_bet' => (float) $presentation['max_wager'],
             'bet_steps' => $manifest['bet_steps'] ?? [0.5, 1, 2, 5, 10],
             'max_payout' => (float) ($manifest['max_payout'] ?? 1000000),
-            'math_version' => 'hosted', 'math' => $math, 'last_proof' => $lastProof,
+            'math_version' => $presentation['math_version'], 'math' => $math, 'last_proof' => $lastProof,
             'server_seed_hash' => $remote['server_seed_hash'], 'client_seed' => $remote['client_seed'], 'nonce' => $remote['nonce'],
             'brand' => [
                 'name' => (string) settings('cedar_remake_brand_name', 'CEDAR'),
-                'loader_css' => $this->remoteAsset($this->safeAsset(settings('cedar_remake_loader_css', '/CedarGames/_runtime/loader.css'), '/CedarGames/_runtime/loader.css'), $game),
-                'theme_css' => $this->remoteAsset($this->safeAsset(settings('cedar_remake_theme_css', '/CedarGames/_runtime/cedar-slot.css?v=5'), '/CedarGames/_runtime/cedar-slot.css?v=5'), $game),
-                'game_theme_css' => $this->remoteAsset($this->safeAsset($manifest['theme_css'] ?? '', ''), $game),
+                'loader_css' => $this->safeAsset(settings('cedar_remake_loader_css', '/CedarGames/_runtime/loader.css'), '/CedarGames/_runtime/loader.css'),
+                'theme_css' => $this->safeAsset(settings('cedar_remake_theme_css', '/CedarGames/_runtime/cedar-slot.css?v=5'), '/CedarGames/_runtime/cedar-slot.css?v=5'),
+                'game_theme_css' => $this->safeAsset($manifest['theme_css'] ?? '', ''),
             ],
             'layout' => [
                 'preset' => (string) ($manifest['layout']['preset'] ?? 'custom'),
                 'columns' => (int) $presentation['reels'], 'rows' => (int) $presentation['rows'],
                 'lines' => (int) $presentation['lines'],
             ],
-            'assets' => $this->remotePaths($this->publicAssets($manifest['assets'] ?? []), $game),
-            'audio' => $this->remotePaths($this->publicAudio($manifest['audio'] ?? []), $game),
+            'assets' => $this->publicAssets($manifest['assets'] ?? []),
+            'audio' => $this->publicAudio($manifest['audio'] ?? []),
         ];
     }
 
@@ -256,23 +247,6 @@ final class CedarSlotService
         $medium = (float) ($value['win_tiers']['medium_multiplier'] ?? 5);
         $large = (float) ($value['win_tiers']['large_multiplier'] ?? 20);
         return ['mode' => 'files', 'files' => $files, 'win_tiers' => ['medium_multiplier' => $medium, 'large_multiplier' => $large]];
-    }
-    private function remoteAsset(string $path, string $game): string
-    {
-        if ($path === '') return '';
-        $runtimePrefix = '/CedarGames/_runtime/';
-        $gamePrefix = '/CedarGames/' . $game . '/';
-        if (str_starts_with($path, $runtimePrefix)) return '/cedar/runtime/' . substr($path, strlen($runtimePrefix));
-        if (str_starts_with($path, $gamePrefix)) return '/cedar/games/' . $game . '/' . substr($path, strlen($gamePrefix));
-        return $path;
-    }
-    private function remotePaths(array $values, string $game): array
-    {
-        foreach ($values as $key => $value) {
-            if (is_array($value)) $values[$key] = $this->remotePaths($value, $game);
-            elseif (is_string($value) && str_starts_with($value, '/')) $values[$key] = $this->remoteAsset($value, $game);
-        }
-        return $values;
     }
     private function audit(User $user, string $game, float $bet, float $win): void
     {

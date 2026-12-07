@@ -1,6 +1,6 @@
 <?php
 /**
- * Promex Gaming Suite v2.0.0 - Turnkey Web Installer
+ * Promex Gaming Suite v2.5.0 - Turnkey Web Installer
  * Easy 1-click database initialization, admin setup, and environment config.
  */
 
@@ -88,7 +88,7 @@ if (!$cliOverride && is_file($envFile)) {
 }
 $cliCheck = \VanguardLTE\Support\InstallerPhpCli::check(__DIR__, $cliOverride);
 $requirements = [
-    'PHP >= 8.3' => version_compare(PHP_VERSION, '8.3.0', '>='),
+    'PHP >= 8.5' => version_compare(PHP_VERSION, '8.5.0', '>='),
     'PDO MySQL' => extension_loaded('pdo_mysql'),
     'cURL Extension' => extension_loaded('curl'),
     'OpenSSL Extension' => extension_loaded('openssl'),
@@ -108,175 +108,152 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
     $dbName = trim($_POST['db_name'] ?? 'casino');
     $dbUser = trim($_POST['db_user'] ?? 'root');
     $dbPass = $_POST['db_pass'] ?? '';
-    
+
     $appUrl = rtrim($_POST['app_url'] ?? (($_SERVER['HTTPS'] ?? 'off') === 'on' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'], '/');
     $appName = trim($_POST['app_name'] ?? 'Promex Gaming Suite');
-    $licenseKey = trim($_POST['license_key'] ?? '');
 
     $adminUser = 'admin';
     $adminEmail = 'admin@admin.com';
-    $adminPass = '123456';
+    $adminPass = $_POST['admin_password'] ?? '';
 
-    if (strlen($licenseKey) > 255) {
-        $message = "Enter the Promex license issued for this installation.";
-        $messageType = "error";
-    } else {
-        try {
-            // 1. Locate SQL Dump
-            $foundDump = null;
-            foreach ($dumpFiles as $df) {
-                if (file_exists($df)) {
-                    $foundDump = $df;
-                    break;
-                }
-            }
-            if (!$foundDump) {
-                throw new Exception("Database template (install.sql) was not found in project root!");
-            }
-
-            // 2. Test Connection
-            $dsn = "mysql:host={$dbHost};port={$dbPort};charset=utf8mb4";
-            $pdo = new PDO($dsn, $dbUser, $dbPass, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4"
-            ]);
-
-            // 3. Create Database if missing
-            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-            $pdo->exec("USE `{$dbName}`");
-
-            // 4. Import SQL File in transactional / multi-statement mode
-            $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, 0);
-            $sqlCommands = file_get_contents($foundDump);
-            $pdo->exec($sqlCommands);
-
-            // 5. Setup Admin Account (Role 6 = Admin)
-            $hashedPass = password_hash($adminPass, PASSWORD_BCRYPT);
-            
-            // Check if admin user exists (id=1 or role_id=6)
-            $stmt = $pdo->prepare("SELECT id FROM `w_users` WHERE `id` = 1 OR `role_id` = 6 OR `username` = 'admin' LIMIT 1");
-            $stmt->execute();
-            $existingAdmin = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($existingAdmin) {
-                $adminId = $existingAdmin['id'];
-                $updateStmt = $pdo->prepare("UPDATE `w_users` SET `username` = ?, `email` = ?, `password` = ?, `role_id` = 6, `status` = 'Active', `balance` = 10000.00, `shop_id` = 1, `updated_at` = NOW() WHERE `id` = ?");
-                $updateStmt->execute([$adminUser, $adminEmail, $hashedPass, $adminId]);
-            } else {
-                $insertStmt = $pdo->prepare("INSERT INTO `w_users` (`username`, `email`, `password`, `role_id`, `status`, `balance`, `shop_id`, `created_at`, `updated_at`) VALUES (?, ?, ?, 6, 'Active', 10000.00, 1, NOW(), NOW())");
-                $insertStmt->execute([$adminUser, $adminEmail, $hashedPass]);
-                $adminId = $pdo->lastInsertId();
-            }
-
-            // Ensure Role Mapping (User -> Role 6 Admin)
-            $pdo->prepare("DELETE FROM `w_role_user` WHERE `user_id` = ? OR `role_id` = 6")->execute([$adminId]);
-            $pdo->prepare("INSERT INTO `w_role_user` (`role_id`, `user_id`, `created_at`, `updated_at`) VALUES (6, ?, NOW(), NOW())")->execute([$adminId]);
-
-            // Ensure Shop Mapping (User -> Shop 1)
-            $pdo->prepare("DELETE FROM `w_shops_user` WHERE `user_id` = ?")->execute([$adminId]);
-            $pdo->prepare("INSERT INTO `w_shops_user` (`shop_id`, `user_id`) VALUES (1, ?)")->execute([$adminId]);
-
-            // Update App Name in Settings
-            $pdo->prepare("UPDATE `w_settings` SET `value` = ? WHERE `key` = 'app_name'")->execute([$appName]);
-            $licenseExists = $pdo->query("SELECT COUNT(*) FROM `w_settings` WHERE `key` = 'license_key'")->fetchColumn();
-            if ((int) $licenseExists > 0) {
-                $pdo->prepare("UPDATE `w_settings` SET `value` = ? WHERE `key` = 'license_key'")->execute([$licenseKey]);
-            } else {
-                $pdo->prepare("INSERT INTO `w_settings` (`key`, `value`) VALUES ('license_key', ?)")->execute([$licenseKey]);
-            }
-            foreach (['whatsapp_delivery_provider' => 'promex', 'email_delivery_provider' => 'promex'] as $key => $value) {
-                $exists = $pdo->prepare("SELECT COUNT(*) FROM `w_settings` WHERE `key` = ?");
-                $exists->execute([$key]);
-                if ((int) $exists->fetchColumn() > 0) {
-                    $pdo->prepare("UPDATE `w_settings` SET `value` = ? WHERE `key` = ?")->execute([$value, $key]);
-                } else {
-                    $pdo->prepare("INSERT INTO `w_settings` (`key`, `value`) VALUES (?, ?)")->execute([$key, $value]);
-                }
-            }
-
-            // 6. Generate APP_KEY
-            $generatedAppKey = 'base64:' . base64_encode(random_bytes(32));
-
-            // 7. Write production casino/.env
-            $envExample = __DIR__ . '/casino/.env.example';
-            $baseEnv = file_exists($envExample) ? file_get_contents($envExample) : (file_exists($envFile) ? file_get_contents($envFile) : '');
-
-            $replacements = [
-                'APP_NAME' => $appName,
-                'APP_ENV' => 'production',
-                'PROMEX_PHP_BINARY' => $cliCheck['ok'] ? $cliCheck['binary'] : ($cliOverride ?: 'php'),
-                'APP_KEY' => $generatedAppKey,
-                'APP_DEBUG' => 'false',
-                'APP_URL' => $appUrl,
-                'DB_CONNECTION' => 'mysql',
-                'DB_HOST' => $dbHost,
-                'DB_PORT' => $dbPort,
-                'DB_DATABASE' => $dbName,
-                'DB_USERNAME' => $dbUser,
-                'DB_PASSWORD' => $dbPass,
-                'DB_PREFIX' => 'w_',
-                'CACHE_DRIVER' => 'database',
-                'SESSION_DRIVER' => 'database',
-                'QUEUE_DRIVER' => 'database',
-                'WHATSAPP_MODE' => 'promex',
-                'PROMEX_HUB_URL' => 'https://clients.377.live/api/service',
-                'PROMEX_CEDAR_PUBLIC_ORIGIN' => 'https://clients.377.live',
-                'PROMEX_HUB_VERSION_URL' => 'https://clients.377.live/api/service/version',
-                'PROMEX_RUNTIME_PROFILE' => 'live',
-                'PROMEX_LOCAL_PUBLIC_KEY_FILE' => '',
-                'PROMEX_LOCAL_CA_FILE' => '',
-            ];
-
-            foreach ($replacements as $k => $v) {
-                if (preg_match("/^{$k}=.*/m", $baseEnv)) {
-                    $baseEnv = preg_replace("/^{$k}=.*/m", "{$k}=\"{$v}\"", $baseEnv);
-                } else {
-                    $baseEnv .= "\n{$k}=\"{$v}\"";
-                }
-            }
-
-            if (file_put_contents(__DIR__ . '/casino/.env', trim($baseEnv) . "\n", LOCK_EX) === false) {
-                throw new Exception('Unable to save application configuration. Check folder permissions.');
-            }
-            if (file_exists(__DIR__ . '/.env')) {
-                if (file_put_contents(__DIR__ . '/.env', trim($baseEnv) . "\n", LOCK_EX) === false) {
-                    throw new Exception('Unable to update root application configuration.');
-                }
-            }
-
-            // 8. Apply every versioned schema change before activation.
-            [, $console] = promexInstallerLaravel(__DIR__);
-            $migrationStatus = $console->call('migrate', ['--force' => true]);
-            if ($migrationStatus !== 0) {
-                throw new RuntimeException("Database migrations failed:\n" . trim($console->output()));
-            }
-            $pdo->prepare("UPDATE `w_users` SET `must_change_password` = 1, `preferred_login_method` = 'password' WHERE `id` = ?")
-                ->execute([$adminId]);
-
-            // 9. Verify the signed license and bind the protected-service credential.
-            if ($licenseKey !== '') {
-            $licenseStatus = \VanguardLTE\Services\LicenseService::getStatus(true);
-            if (($licenseStatus['status'] ?? '') !== 'active') {
-                throw new RuntimeException('License activation was denied: ' . ($licenseStatus['message'] ?? 'verification failed'));
-            }
-            \VanguardLTE\Services\PromexInstallationService::ensureActivated($licenseKey, $appName);
-            }
-
-            // 10. Create Lock File only after schema and license activation succeed.
-            if (file_put_contents($lockFile, "Installed on " . date('Y-m-d H:i:s') . " for " . $appUrl . "\n", LOCK_EX) === false) {
-                throw new Exception('Unable to lock the installation. Check folder permissions.');
-            }
-            $isInstalled = true;
-            $message = "Installation completed. Sign in with admin / 123456, then choose a permanent password before continuing.";
-            $messageType = "success";
-
-            // 11. Remove installation-only files after configuration and lock are safely written.
-            $cleanupResult = \VanguardLTE\Support\InstallerCleanup::run(__DIR__);
-
-        } catch (Exception $e) {
-            $message = "Installation Error: " . $e->getMessage();
-            $messageType = "error";
+    try {
+        if (!is_string($adminPass) || strlen($adminPass) < 12 || strlen($adminPass) > 72 || str_contains($adminPass, "\0")) {
+            throw new InvalidArgumentException('Enter an administrator password of 12 to 72 bytes.');
         }
+
+        // 1. Locate SQL Dump
+        $foundDump = null;
+        foreach ($dumpFiles as $df) {
+            if (file_exists($df)) {
+                $foundDump = $df;
+                break;
+            }
+        }
+        if (!$foundDump) {
+            throw new Exception("Database template (install.sql) was not found in project root!");
+        }
+
+        // 2. Test Connection
+        $dsn = "mysql:host={$dbHost};port={$dbPort};charset=utf8mb4";
+        $pdo = new PDO($dsn, $dbUser, $dbPass, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4"
+        ]);
+
+        // 3. Create Database if missing
+        $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        $pdo->exec("USE `{$dbName}`");
+
+        // 4. Import SQL File in transactional / multi-statement mode
+        $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, 0);
+        $sqlCommands = file_get_contents($foundDump);
+        $pdo->exec($sqlCommands);
+
+        // 5. Setup Admin Account (Role 6 = Admin)
+        $hashedPass = password_hash($adminPass, PASSWORD_BCRYPT);
+
+        // Check if admin user exists (id=1 or role_id=6)
+        $stmt = $pdo->prepare("SELECT id FROM `w_users` WHERE `id` = 1 OR `role_id` = 6 OR `username` = 'admin' LIMIT 1");
+        $stmt->execute();
+        $existingAdmin = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($existingAdmin) {
+            $adminId = $existingAdmin['id'];
+            $updateStmt = $pdo->prepare("UPDATE `w_users` SET `username` = ?, `email` = ?, `password` = ?, `role_id` = 6, `status` = 'Active', `balance` = 10000.00, `shop_id` = 1, `updated_at` = NOW() WHERE `id` = ?");
+            $updateStmt->execute([$adminUser, $adminEmail, $hashedPass, $adminId]);
+        } else {
+            $insertStmt = $pdo->prepare("INSERT INTO `w_users` (`username`, `email`, `password`, `role_id`, `status`, `balance`, `shop_id`, `created_at`, `updated_at`) VALUES (?, ?, ?, 6, 'Active', 10000.00, 1, NOW(), NOW())");
+            $insertStmt->execute([$adminUser, $adminEmail, $hashedPass]);
+            $adminId = $pdo->lastInsertId();
+        }
+
+        // Ensure Role Mapping (User -> Role 6 Admin)
+        $pdo->prepare("DELETE FROM `w_role_user` WHERE `user_id` = ? OR `role_id` = 6")->execute([$adminId]);
+        $pdo->prepare("INSERT INTO `w_role_user` (`role_id`, `user_id`, `created_at`, `updated_at`) VALUES (6, ?, NOW(), NOW())")->execute([$adminId]);
+
+        // Ensure Shop Mapping (User -> Shop 1)
+        $pdo->prepare("DELETE FROM `w_shops_user` WHERE `user_id` = ?")->execute([$adminId]);
+        $pdo->prepare("INSERT INTO `w_shops_user` (`shop_id`, `user_id`) VALUES (1, ?)")->execute([$adminId]);
+
+        // Update App Name in Settings
+        $pdo->prepare("UPDATE `w_settings` SET `value` = ? WHERE `key` = 'app_name'")->execute([$appName]);
+        foreach (['whatsapp_delivery_provider' => 'meta', 'email_delivery_provider' => 'disabled'] as $key => $value) {
+            $exists = $pdo->prepare("SELECT COUNT(*) FROM `w_settings` WHERE `key` = ?");
+            $exists->execute([$key]);
+            if ((int) $exists->fetchColumn() > 0) {
+                $pdo->prepare("UPDATE `w_settings` SET `value` = ? WHERE `key` = ?")->execute([$value, $key]);
+            } else {
+                $pdo->prepare("INSERT INTO `w_settings` (`key`, `value`) VALUES (?, ?)")->execute([$key, $value]);
+            }
+        }
+
+        // 6. Generate APP_KEY
+        $generatedAppKey = 'base64:' . base64_encode(random_bytes(32));
+
+        // 7. Write production casino/.env
+        $envExample = __DIR__ . '/casino/.env.example';
+        $baseEnv = file_exists($envExample) ? file_get_contents($envExample) : (file_exists($envFile) ? file_get_contents($envFile) : '');
+
+        $replacements = [
+            'APP_NAME' => $appName,
+            'APP_ENV' => 'production',
+            'PROMEX_PHP_BINARY' => $cliCheck['ok'] ? $cliCheck['binary'] : ($cliOverride ?: 'php'),
+            'APP_KEY' => $generatedAppKey,
+            'APP_DEBUG' => 'false',
+            'APP_URL' => $appUrl,
+            'DB_CONNECTION' => 'mysql',
+            'DB_HOST' => $dbHost,
+            'DB_PORT' => $dbPort,
+            'DB_DATABASE' => $dbName,
+            'DB_USERNAME' => $dbUser,
+            'DB_PASSWORD' => $dbPass,
+            'DB_PREFIX' => 'w_',
+            'CACHE_DRIVER' => 'database',
+            'SESSION_DRIVER' => 'database',
+            'QUEUE_CONNECTION' => 'sync',
+            'WHATSAPP_MODE' => 'meta',
+        ];
+
+        foreach ($replacements as $k => $v) {
+            if (preg_match("/^{$k}=.*/m", $baseEnv)) {
+                $baseEnv = preg_replace("/^{$k}=.*/m", "{$k}=\"{$v}\"", $baseEnv);
+            } else {
+                $baseEnv .= "\n{$k}=\"{$v}\"";
+            }
+        }
+
+        if (file_put_contents(__DIR__ . '/casino/.env', trim($baseEnv) . "\n", LOCK_EX) === false) {
+            throw new Exception('Unable to save application configuration. Check folder permissions.');
+        }
+        if (file_exists(__DIR__ . '/.env')) {
+            if (file_put_contents(__DIR__ . '/.env', trim($baseEnv) . "\n", LOCK_EX) === false) {
+                throw new Exception('Unable to update root application configuration.');
+            }
+        }
+
+        // 8. Apply every versioned schema change before activation.
+        [, $console] = promexInstallerLaravel(__DIR__);
+        $migrationStatus = $console->call('migrate', ['--force' => true]);
+        if ($migrationStatus !== 0) {
+            throw new RuntimeException("Database migrations failed:\n" . trim($console->output()));
+        }
+        $pdo->prepare("UPDATE `w_users` SET `must_change_password` = 1, `preferred_login_method` = 'password' WHERE `id` = ?")
+            ->execute([$adminId]);
+
+        // 9. Create Lock File only after migrations succeed.
+        if (file_put_contents($lockFile, "Installed on " . date('Y-m-d H:i:s') . " for " . $appUrl . "\n", LOCK_EX) === false) {
+            throw new Exception('Unable to lock the installation. Check folder permissions.');
+        }
+        $isInstalled = true;
+        $message = "Installation completed. Sign in as admin with the password you entered.";
+        $messageType = "success";
+
+        // 10. Remove installation-only files after configuration and lock are safely written.
+        $cleanupResult = \VanguardLTE\Support\InstallerCleanup::run(__DIR__);
+
+    } catch (Exception $e) {
+        $message = "Installation Error: " . $e->getMessage();
+        $messageType = "error";
     }
 }
 ?>
@@ -285,7 +262,7 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Promex Gaming Suite v2.0.0 - 1-Click Installer</title>
+    <title>Promex Gaming Suite v2.5.0 - 1-Click Installer</title>
     <style>
         :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --primary: #0ea5e9; }
         * { box-sizing: border-box; }
@@ -320,7 +297,7 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
 <div class="card">
     <div class="logo-wrap">
         <span class="badge">Laravel 13 • Turnkey Edition</span>
-        <h1>Promex Gaming Suite v2.0.0</h1>
+        <h1>Promex Gaming Suite v2.5.0</h1>
         <p>1-Click Turnkey Installation & Setup Wizard</p>
     </div>
 
@@ -399,13 +376,8 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
                 </div>
             </div>
 
-            <div class="section-title"><span>🔐</span> Promex License</div>
-            <div class="form-group">
-                <label>License Key</label>
-                    <input type="password" name="license_key" value="<?= htmlspecialchars($_POST['license_key'] ?? '', ENT_QUOTES, 'UTF-8') ?>" autocomplete="off" maxlength="255" placeholder="Optional — activate protected services now or later">
-            </div>
             <p style="color: var(--muted); font-size: 12px; margin-top: -6px;">
-                The installer verifies the signed license and activates protected Cedar/API services for this domain. Legacy Compatibility remains off until you explicitly enable and attest local content in Liteback.
+                Legacy Compatibility remains off until you explicitly enable and attest local content in Liteback.
             </p>
 
             <!-- Database Config -->
@@ -439,8 +411,10 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
             <div class="section-title"><span>👤</span> First Administrator Login</div>
             <div class="alert" style="background:#172554; border:1px solid #1d4ed8; color:#dbeafe;">
                 Username: <strong>admin</strong><br>
-                Temporary password: <strong>123456</strong><br>
-                You must replace this password immediately after the first login.
+            </div>
+            <div class="form-group">
+                <label for="admin_password">Administrator password</label>
+                <input type="password" id="admin_password" name="admin_password" minlength="12" maxlength="72" autocomplete="new-password" required>
             </div>
 
             <button type="submit" class="btn-submit" <?= !$allRequirementsMet ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : '' ?>>

@@ -7,7 +7,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-$root = dirname(__DIR__, 2);
+$root = dirname(__DIR__, 3);
 $read = static function (string $path) use ($root): string {
     $value = file_get_contents($root . '/' . $path);
     if (!is_string($value)) {
@@ -16,31 +16,11 @@ $read = static function (string $path) use ($root): string {
     return $value;
 };
 
-$config = $read('config/licensing.php');
-$updater = $read('app/Services/UpdaterService.php');
-$example = $read('.env.example');
-$installer = file_get_contents(dirname($root) . '/install.php');
-
 $checks = [
-    'production Hub endpoint remains the default' => str_contains($config, "env('PROMEX_HUB_URL'")
-        && str_contains($example, 'PROMEX_HUB_URL=https://clients.377.live/api/service'),
-    'Cedar public origin is environment-controlled' => str_contains($config, "env('PROMEX_CEDAR_PUBLIC_ORIGIN'")
-        && str_contains($example, 'PROMEX_CEDAR_PUBLIC_ORIGIN=https://clients.377.live'),
-    'updater endpoint is environment-controlled' => str_contains($config, "env('PROMEX_HUB_VERSION_URL'")
-        && str_contains($updater, "config('licensing.hub_version_url'")
-        && str_contains($example, 'PROMEX_HUB_VERSION_URL=https://clients.377.live/api/service/version'),
-    'development signing key is restricted to local mode' => str_contains($config, "env('APP_ENV') === 'local'")
-        && str_contains($config, "env('PROMEX_LOCAL_PUBLIC_KEY_FILE'")
-        && str_contains($example, 'PROMEX_LOCAL_PUBLIC_KEY_FILE=')
-        && str_contains($config, "env('PROMEX_LOCAL_CA_FILE'")
-        && str_contains($example, 'PROMEX_LOCAL_CA_FILE='),
-    'local and live credentials use isolated runtime profiles' => str_contains($config, "env('PROMEX_RUNTIME_PROFILE', 'live')")
-        && str_contains($read('app/Services/PromexInstallationService.php'), "promex.installation' . \$suffix")
-        && str_contains($read('app/Services/LicenseService.php'), "license' . \$suffix . '.cert")
-        && str_contains($example, 'PROMEX_RUNTIME_PROFILE=live'),
-    'fresh production installs explicitly restore live endpoints' => is_string($installer)
-        && str_contains($installer, "'PROMEX_HUB_URL' => 'https://clients.377.live/api/service'")
-        && str_contains($installer, "'PROMEX_LOCAL_PUBLIC_KEY_FILE' => ''"),
+    'installer has no Hub dependency' => !str_contains($read('install.php'), 'clients.377.live'),
+    'legacy game assets use local paths' => str_contains($read('casino/config/app.php'), "'game_cdn' => '/games/'"),
+    'older socket configuration files use the operator bridge' => str_contains($read('.htaccess'), 'games/socket_config2?'),
+    'CEDAR settlement uses the packaged engine' => str_contains($read('casino/app/Services/PromexCedarService.php'), '/resources/cedar'),
 ];
 
 foreach ($checks as $name => $passed) {

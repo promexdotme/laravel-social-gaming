@@ -145,7 +145,7 @@ class Server
                             shuffle($cardsArr);
                             $slotSettings->SetGameData('JacksOrBetterMHPTMDCard', (int)$cardsArr[0]->value);
                             $slotSettings->SetGameData('JacksOrBetterMHPTMDCardView', $cardsArr[0]);
-                            $slotSettings->SetGameData('JacksOrBetterMHPTMDAmount', (double)$postData['amount']);
+                            $slotSettings->SetGameData('JacksOrBetterMHPTMDAmount', (float)$postData['amount']);
                             $balanceInCents = sprintf('%01.2f', $slotSettings->GetBalance()) * 100;
                             $result_tmp[] = '3:::{"data":{"am":' . $slotSettings->GetGameData('JacksOrBetterMHPTMDAmount') . ',"card":{"suit":"' . $cardsArr[0]->suit . '","value":"' . $cardsArr[0]->value . '"},"windowId":"VRqbhm"},"ID":40183,"umid":46}';
                             $result_tmp[] = '3:::{"data":{"typeBalance":0,"currency":"' . $slotSettings->slotCurrency . '","balanceInCents":' . $balanceInCents . ',"deltaBalanceInCents":1},"ID":40085}';

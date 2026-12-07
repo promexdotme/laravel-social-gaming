@@ -108,7 +108,7 @@ class Server
                                 $betString = '';
                                 for( $b = 0; $b < count($betsArr); $b++ ) 
                                 {
-                                    $betsArr[$b] = (double)$betsArr[$b] * $floatBet;
+                                    $betsArr[$b] = (float)$betsArr[$b] * $floatBet;
                                     $betString .= (dechex(strlen(dechex($betsArr[$b]))) . dechex($betsArr[$b]));
                                 }
                                 $minBets = '';
@@ -202,7 +202,7 @@ class Server
                                 }
                                 for( $b = 0; $b < count($betsArr); $b++ ) 
                                 {
-                                    $betsArr[$b] = (double)$betsArr[$b] * $floatBet;
+                                    $betsArr[$b] = (float)$betsArr[$b] * $floatBet;
                                     $betString .= (dechex(strlen(dechex($betsArr[$b]))) . dechex($betsArr[$b]));
                                 }
                                 $minBets = '';

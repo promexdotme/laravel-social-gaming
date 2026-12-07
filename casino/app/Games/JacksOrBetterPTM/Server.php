@@ -140,7 +140,7 @@ class Server
                             }
                             shuffle($cardsArr);
                             $slotSettings->SetGameData('JacksOrBetterPTMDCard', (int)$cardsArr[0]->value);
-                            $slotSettings->SetGameData('JacksOrBetterPTMDAmount', (double)$postData['amount']);
+                            $slotSettings->SetGameData('JacksOrBetterPTMDAmount', (float)$postData['amount']);
                             $balanceInCents = sprintf('%01.2f', $slotSettings->GetBalance()) * 100;
                             $result_tmp[] = '3:::{"data":{"am":' . $slotSettings->GetGameData('JacksOrBetterPTMDAmount') . ',"card":{"suit":"' . $cardsArr[0]->suit . '","value":"' . $cardsArr[0]->value . '"},"windowId":"VRqbhm"},"ID":40183,"umid":46}';
                             $result_tmp[] = '3:::{"data":{"typeBalance":0,"currency":"' . $slotSettings->slotCurrency . '","balanceInCents":' . $balanceInCents . ',"deltaBalanceInCents":1},"ID":40085}';

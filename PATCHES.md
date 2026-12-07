@@ -1,4 +1,10 @@
-# V2.0.0 backup and incremental updates
+# Gaming Suite backups and updates
+
+For 2.5, back up the database, configuration, installed games and operator files before replacing core files. Keep a restorable copy of the previous core. See [the upgrade guide](UPGRADE.md).
+
+## Historical 2.0 signed patch workflow
+
+The following notes describe earlier installations.
 
 ## Release policy (2026-09-27)
 

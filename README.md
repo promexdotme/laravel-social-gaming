@@ -1,12 +1,10 @@
 # PROMEX Gaming Suite
 
-> This page previews the **2.5 prepack** shown on the demo. The current published source baseline is **2.0.0**.
-
 ## Build your own slots with CEDAR
 
 **Build, test, share and contribute noncommercial slots for free.** Keep the notices and credit **CEDAR Slot Engine by PROMEX DOT ME INC.** in your slot documentation or credits. Any direct or indirect use for profit requires a separate paid agreement.
 
-**Cedarcules is the working slot example.** Start with its PHP engine and math definition, then define your own symbols, reels and payouts. The source includes tests for settlement and replay so you can check a game's results as you build. Start with `CEDAR/README.md` in the 2.5 prepack.
+**Cedarcules is the working slot example.** Start with its PHP engine and math definition, then define your own symbols, reels and payouts. The source includes tests for settlement and replay so you can check a game's results as you build. [Start with the CEDAR slot guide](CEDAR/README.md).
 
 ## Get the game packs
 
@@ -16,13 +14,13 @@
 
 | Access | What it includes |
 | --- | --- |
-| Free core download | Gaming Suite, the CEDAR engine and Cedarcules math for personal, noncommercial use under the license included with the 2.5 prepack. |
+| Free core download | Gaming Suite, the CEDAR engine and Cedarcules math for personal, noncommercial use under the [core license](LICENSE). |
 | Paid games-folder access | One month of Google Drive downloads for the purchasing email. Installed game packs continue to run locally. |
 | Paid commercial use | A separate written agreement with PROMEX for any use for profit, including commercial use of a slot you create. |
 
 **2.5.0 · Laravel 13 · PHP 8.5+**
 
-[Live demo](https://casinoduliban.com/) · [Product and licensing](https://promex.me/platforms/promex-gaming-suite/) · [GitHub releases](https://github.com/promexdotme/laravel-social-gaming/releases) · [License for the published source](LICENSE)
+[Live demo](https://casinoduliban.com/) · [Product and licensing](https://promex.me/platforms/promex-gaming-suite/) · [GitHub releases](https://github.com/promexdotme/laravel-social-gaming/releases) · [Update guide](UPDATE.md)
 
 ## Make it your own
 
@@ -66,7 +64,7 @@ Keep the PROMEX DOT ME INC. attribution. Personal, noncommercial use and visual
 UI changes are free. Obtain a separate paid written license before modifying
 core code beyond the UI, except for the noncommercial CEDAR slot work permitted
 in section 2A. Any direct or indirect use for profit requires a paid agreement.
-Third-party notices and earlier license grants remain in effect. See the terms supplied with 2.5.
+Third-party notices and earlier license grants remain in effect. [License](LICENSE)
 
 ## Installation and updates
 

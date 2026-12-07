@@ -1,11 +1,3 @@
-@php
-    $licenseStatus = \VanguardLTE\Services\LicenseService::getStatus();
-    $licenseState = $licenseStatus['status'] ?? 'unregistered';
-    // Never place the license key in a URL (browser history, logs and referrers can retain it).
-    $operatorPortalUrl = 'https://clients.377.live/operator';
-    $boundDomain = $licenseStatus['domain'] ?? request()->getHost();
-    $daysLeft = $licenseStatus['days_left'] ?? 0;
-@endphp
 <!doctype html>
 <html lang="en">
 <head>
@@ -176,43 +168,6 @@
         </ul>
 
         <ul class="navbar-nav ml-auto align-items-center">
-            <!-- Global License Status Badge & Direct Operator Portal Trigger -->
-            <li class="nav-item mr-2">
-                @if($licenseState === 'active')
-                    <div class="btn-group">
-                        <a href="{{ $operatorPortalUrl }}" target="_blank" class="btn btn-sm btn-outline-success font-weight-bold d-flex align-items-center shadow-sm" style="border-radius: 20px; padding: 4px 12px;" title="Promex SaaS Active: Click to open Operator Portal">
-                            <span class="badge badge-success mr-1.5 p-1" style="border-radius: 50%;"> </span>
-                            <span>PROMEX SAAS: ACTIVE ({{ $daysLeft }}d)</span>
-                            <i class="fas fa-external-link-alt ml-1.5 text-xs"></i>
-                        </a>
-                        <a href="{{ route('liteback.store.index') }}" class="btn btn-sm btn-outline-secondary" style="border-radius: 20px; margin-left: 2px;" title="Store & License Settings">
-                            <i class="fas fa-cog"></i>
-                        </a>
-                    </div>
-                @elseif($licenseState === 'suspended' || $licenseState === 'expired')
-                    <div class="btn-group">
-                        <a href="{{ $operatorPortalUrl }}" target="_blank" class="btn btn-sm btn-danger font-weight-bold d-flex align-items-center shadow-sm" style="border-radius: 20px; padding: 4px 12px;" title="License Suspended / Expired: Click to Renew">
-                            <i class="fas fa-exclamation-triangle mr-1.5"></i>
-                            <span>LICENSE EXPIRED / SUSPENDED</span>
-                            <i class="fas fa-external-link-alt ml-1.5 text-xs"></i>
-                        </a>
-                        <a href="{{ route('liteback.store.index') }}" class="btn btn-sm btn-outline-danger" style="border-radius: 20px; margin-left: 2px;" title="Manage License Key">
-                            <i class="fas fa-key"></i>
-                        </a>
-                    </div>
-                @else
-                    <div class="btn-group">
-                        <a href="{{ route('liteback.store.index') }}" class="btn btn-sm btn-warning font-weight-bold text-dark d-flex align-items-center shadow-sm" style="border-radius: 20px; padding: 4px 12px;" title="Community Edition: Click to activate full license">
-                            <i class="fas fa-shield-alt mr-1.5 text-dark"></i>
-                            <span>COMMUNITY EDITION (UNREGISTERED)</span>
-                        </a>
-                        <a href="https://promex.me/platforms/promex-gaming-suite/" target="_blank" class="btn btn-sm btn-dark font-weight-bold text-white shadow-sm" style="border-radius: 20px; margin-left: 2px;" title="Buy License on Promex.me">
-                            <span>BUY &nearr;</span>
-                        </a>
-                    </div>
-                @endif
-            </li>
-
             <li class="nav-item">
                 <a href="{{ route('liteback.profile.password') }}" class="nav-link font-weight-bold text-secondary" title="Account and login security">
                     <i class="fas fa-user-shield mr-1"></i> Account
@@ -396,15 +351,8 @@
                         <a href="{{ route('liteback.store.index') }}" class="nav-link {{ Route::is('liteback.store*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-store text-primary"></i>
                             <p>
-                                Store & License
-                                @if($licenseState === 'active')
-                                    <span class="badge badge-success right">Active</span>
-                                @elseif($licenseState === 'suspended' || $licenseState === 'expired')
-                                    <span class="badge badge-danger right">Expired</span>
-                                @else
-                                    <span class="badge badge-warning right">Community</span>
-                                @endif
-                            </p>
+                                Games folder
+                                </p>
                         </a>
                     </li>
                     @if((int) auth()->user()->role_id === 6)
@@ -427,80 +375,6 @@
         </section>
         <section class="content">
             <div class="container-fluid">
-                <!-- Persistent License Notice Banner -->
-                @if($licenseState === 'unregistered')
-                    <div class="alert alert-warning border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #241905 0%, #1f1402 100%); border: 1px solid #785a10 !important; border-left: 5px solid #f59e0b !important; border-radius: 12px; color: #ffffff !important;">
-                        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between p-1">
-                            <div class="mb-2 mb-md-0">
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <span class="badge badge-warning text-dark font-weight-bold px-2 py-0.5 uppercase tracking-wider" style="font-size: 10px; border-radius: 6px;">
-                                        COMMUNITY / FREE EDITION
-                                    </span>
-                                    <span class="text-white-50 small font-mono-jet ml-2">Domain: <strong class="text-white">{{ $boundDomain }}</strong></span>
-                                </div>
-                                <h6 class="font-weight-bold text-white mb-1">
-                                    <i class="fas fa-exclamation-triangle mr-1 text-warning"></i> Running on Unregistered Community Mode
-                                </h6>
-                                <p class="mb-0 text-white-50 small" style="line-height: 1.5;">
-                                    Core features and free GitHub updates are available. Protected Cedar games, PROMEX feeds and managed patch delivery require an active license. Legacy game assets are hosted in your own games folder.
-                                </p>
-                            </div>
-                            <div class="d-flex align-items-center gap-2 flex-shrink-0 ml-md-3">
-                                <a href="{{ route('liteback.store.index') }}" class="btn btn-sm btn-warning font-weight-bold text-dark shadow-sm px-3 py-1.5" style="border-radius: 8px;">
-                                    <i class="fas fa-key mr-1"></i> Enter License Key
-                                </a>
-                                <a href="https://promex.me/platforms/promex-gaming-suite/" target="_blank" class="btn btn-sm btn-outline-light font-weight-bold shadow-sm px-3 py-1.5 ml-2" style="border-radius: 8px;">
-                                    <i class="fas fa-shopping-cart mr-1 text-warning"></i> Buy License on Promex.me &nearr;
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                @elseif($licenseState === 'suspended' || $licenseState === 'expired')
-                    <div class="alert alert-danger border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #260c0c 0%, #1f0808 100%); border: 1px solid #7f1d1d !important; border-left: 5px solid #ef4444 !important; border-radius: 12px; color: #ffffff !important;">
-                        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between p-1">
-                            <div class="mb-2 mb-md-0">
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <span class="badge badge-danger text-white font-weight-bold px-2 py-0.5 uppercase tracking-wider" style="font-size: 10px; border-radius: 6px;">
-                                        SUBSCRIPTION EXPIRED
-                                    </span>
-                                    <span class="text-white-50 small font-mono-jet ml-2">Domain: <strong class="text-white">{{ $boundDomain }}</strong></span>
-                                </div>
-                                <h6 class="font-weight-bold text-danger mb-1">
-                                    <i class="fas fa-ban mr-1"></i> License Expired or Suspended
-                                </h6>
-                                <p class="mb-0 text-white-50 small" style="line-height: 1.5;">
-                                    Your Promex SaaS license for domain <code class="text-warning">{{ $boundDomain }}</code> has expired. Cloud data feeds and remote store downloads are paused. Renew your subscription to restore all verified cloud services.
-                                </p>
-                            </div>
-                            <div class="d-flex align-items-center gap-2 flex-shrink-0 ml-md-3">
-                                <a href="{{ $operatorPortalUrl }}" target="_blank" class="btn btn-sm btn-danger font-weight-bold shadow-sm px-3 py-1.5" style="border-radius: 8px;">
-                                    <i class="fas fa-sync-alt mr-1"></i> Operator Portal & Renew &nearr;
-                                </a>
-                                <a href="{{ route('liteback.store.index') }}" class="btn btn-sm btn-outline-light font-weight-bold shadow-sm px-3 py-1.5 ml-2" style="border-radius: 8px;">
-                                    Manage Key
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                @elseif($licenseState === 'active' && $daysLeft <= 7)
-                    <div class="alert alert-info border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #092138 0%, #061726 100%); border: 1px solid #0369a1 !important; border-left: 5px solid #0ea5e9 !important; border-radius: 12px; color: #ffffff !important;">
-                        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between p-1">
-                            <div>
-                                <h6 class="font-weight-bold text-white mb-1">
-                                    <i class="fas fa-clock mr-1 text-info"></i> License Expiring in {{ $daysLeft }} Days
-                                </h6>
-                                <p class="mb-0 text-white-50 small">
-                                    Your Promex SaaS license expires soon. Renew to avoid interruption to cloud odds feeds and game pack updates.
-                                </p>
-                            </div>
-                            <div class="mt-2 mt-md-0 ml-md-3">
-                                <a href="{{ $operatorPortalUrl }}" target="_blank" class="btn btn-sm btn-info font-weight-bold shadow-sm px-3 py-1.5" style="border-radius: 8px;">
-                                    Renew on Operator Portal &nearr;
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                @endif
                 @if(session('success'))
                     <div class="alert alert-success">{{ session('success') }}</div>
                 @endif

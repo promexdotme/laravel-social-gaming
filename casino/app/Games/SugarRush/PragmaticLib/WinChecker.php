@@ -48,13 +48,12 @@ class WinChecker
             }
         }
 
-        $symbolCount = count($this->paytable[$group['symbol']])0;
+        $symbolCount = count($this->paytable[$group['symbol']]);
         $posCount = count($group['pos']);
-        $paytableElement = $this->paytable[$group['symbol']][$symbolCount - $posCount] 0;
+        $paytableElement = $this->paytable[$group['symbol']][$symbolCount - $posCount];
         $win = round($paytableElement * $bet * $group['multi'], 2);
 
         if ($win > 0) {
-            var_dump('symbol=' . $group['symbol'] . ' pos=' . implode(',', $group['pos']));
             $winPositions = $group['pos'];
             $winSymbols[] = [
                 'WinSymbol' => $group['symbol'],
@@ -108,12 +107,6 @@ class WinChecker
                     $isIncluded[$newPos] = 1;
                     $group[$groupId]['pos'][] = $newPos;
                     self::getGroup($slotarea, $isIncluded, $group, $level + 1, $newPos);
-                } else {
-                    // Handle the case when the condition is not met
-                    // You may want to log an error or take appropriate action
-                    error_log("Error: Unexpected condition in WinChecker.php at line 101");
-                    // Example: Provide a default value or take appropriate action
-                    $isIncluded[$newPos] = 1; // Set a default value for $newPos
                 }
             }
         }

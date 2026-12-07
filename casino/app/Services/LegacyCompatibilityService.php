@@ -33,10 +33,6 @@ final class LegacyCompatibilityService
 
     public function setPluginEnabled(bool $enabled): void
     {
-        if ($enabled && (LicenseService::getStatus()['status'] ?? '') !== 'active') {
-            throw new RuntimeException('An active Promex license is required to enable Legacy Compatibility.');
-        }
-        if (!$enabled) DB::table('games')->where('source_type', self::SOURCE_TYPE)->update(['view' => 0]);
         settings()->set('legacy_compatibility_enabled', $enabled ? '1' : '0');
         settings()->save();
     }
@@ -184,18 +180,11 @@ final class LegacyCompatibilityService
             throw new RuntimeException('Legacy game rights have not been attested.');
         }
         if ($requireVisible && (int) ($game->view ?? 0) !== 1) throw new RuntimeException('This legacy game is disabled.');
-        if (($game->delivery_mode ?? PromexGameDeliveryService::LOCAL) === PromexGameDeliveryService::REMOTE
-            && !LicenseService::canUseCdnGames()) {
-            throw new RuntimeException('An active Promex CDN game entitlement is required.');
-        }
         $name = (string) $game->name;
         if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{1,99}$/D', $name)
             || $this->entryFor($name) === null
             || $this->confinedFile($this->backendRoot, $name . '/Server.php') === null) {
             throw new RuntimeException('Required operator-supplied legacy files are missing.');
-        }
-        if ((LicenseService::getStatus()['status'] ?? '') !== 'active' || !LicenseService::canPlayGame((string) $game->name)) {
-            throw new RuntimeException('An active game license is required.');
         }
     }
 

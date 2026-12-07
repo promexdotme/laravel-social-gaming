@@ -112,7 +112,7 @@
                     <input class="custom-control-input" id="legacy-rights-attested" type="checkbox" name="rights_attested" value="1" required {{ $legacyEnabled ? '' : 'disabled' }}>
                     <label class="custom-control-label" for="legacy-rights-attested">I confirm I am authorized to use these selected frontend and backend files.</label>
                 </div>
-                <p class="small text-muted mt-2 mb-0">Discovery never activates a game. Imported games remain off until their normal Activate control passes plugin, file, attestation, and license checks.</p>
+                <p class="small text-muted mt-2 mb-0">Discovery never activates a game. Imported games remain off until their normal Activate control passes plugin, file, and rights-attestation checks.</p>
             </form>
         </div>
     </div>
@@ -282,7 +282,7 @@
 
         <!-- Bulk Action Form & Controls -->
         @if($remoteCatalogError)
-            <div class="alert alert-warning m-3 mb-0 py-2"><i class="fas fa-cloud-slash mr-1"></i>{{ $remoteCatalogError }} Remote games remain unavailable until the Hub responds.</div>
+            <div class="alert alert-warning m-3 mb-0 py-2"><i class="fas fa-cloud-slash mr-1"></i>{{ $remoteCatalogError }} Check the local game files.</div>
         @endif
         <form id="bulk-action-form" method="post" action="{{ route('liteback.games.bulk_action') }}">
             @csrf
@@ -300,12 +300,6 @@
                     </button>
                     <button type="submit" name="action" value="disable" class="btn btn-outline-danger font-weight-bold bulk-btn" disabled onclick="return confirm('Disable all selected games?');">
                         <i class="fas fa-ban"></i> Disable Selected
-                    </button>
-                    <button type="submit" formaction="{{ route('liteback.games.bulk_delivery') }}" name="delivery_mode" value="LOCAL" class="btn btn-outline-secondary font-weight-bold bulk-btn" disabled>
-                        <i class="fas fa-server"></i> Use Local
-                    </button>
-                    <button type="submit" formaction="{{ route('liteback.games.bulk_delivery') }}" name="delivery_mode" value="PROMEX_REMOTE" class="btn btn-outline-primary font-weight-bold bulk-btn" disabled>
-                        <i class="fas fa-cloud"></i> Use Promex Remote
                     </button>
                 </div>
             </div>
@@ -362,16 +356,7 @@
                                     @else
                                         <span class="badge badge-secondary"><i class="fas fa-cube mr-1"></i> Default</span>
                                     @endif
-                                    @if(($game->delivery_mode ?? 'LOCAL') === 'PROMEX_REMOTE')
-                                        @php($remoteReady = ($game->source_type ?? '') === 'legacy_compat'
-                                            ? $legacyCdnAvailable
-                                            : isset($remoteCatalog[$game->name]))
-                                        <span class="badge {{ $remoteReady ? 'badge-primary' : 'badge-danger' }} d-block mt-1">
-                                            <i class="fas fa-cloud mr-1"></i>{{ $remoteReady ? 'PROMEX CDN' : 'REMOTE UNENTITLED' }}
-                                        </span>
-                                    @else
-                                        <span class="badge badge-light border d-block mt-1"><i class="fas fa-server mr-1"></i>LOCAL</span>
-                                    @endif
+                                    <span class="badge badge-light border d-block mt-1"><i class="fas fa-server mr-1"></i>LOCAL</span>
                                 </td>
                                 <td>
                                     @forelse($game->category_names ?? [] as $cname)
@@ -386,13 +371,11 @@
                                 </td>
                                 <td class="text-center">
                                     @php($effective = (int)$game->view === 1
-                                        && (($game->source_type ?? '') !== 'legacy_compat' || $legacyEnabled)
-                                        && (($game->delivery_mode ?? 'LOCAL') !== 'PROMEX_REMOTE'
-                                            || (($game->source_type ?? '') === 'legacy_compat' ? $legacyCdnAvailable : isset($remoteCatalog[$game->name]))))
+                                        && (($game->source_type ?? '') !== 'legacy_compat' || $legacyEnabled))
                                     @if($effective)
                                         <span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i> ACTIVE</span>
                                     @elseif((int)$game->view === 1)
-                                        <span class="badge badge-warning px-2 py-1"><i class="fas fa-ban mr-1"></i> {{ ($game->source_type ?? '') === 'legacy_compat' ? 'PLUGIN BLOCKED' : 'HUB BLOCKED' }}</span>
+                                        <span class="badge badge-warning px-2 py-1"><i class="fas fa-ban mr-1"></i> PLUGIN BLOCKED</span>
                                     @else
                                         <span class="badge badge-danger px-2 py-1"><i class="fas fa-ban mr-1"></i> DISABLED</span>
                                     @endif
@@ -430,14 +413,6 @@
                                                 {{ ($game->source_type ?? '') === 'legacy_compat' ? 'disabled' : '' }}>
                                             <i class="fas fa-network-wired"></i>
                                         </button>
-                                        @if(in_array(($game->source_type ?? ''), ['cedar_game', 'legacy_compat'], true))
-                                            <button type="button" class="btn btn-sm btn-outline-primary btn-delivery-toggle"
-                                                    data-id="{{ $game->id }}"
-                                                    data-mode="{{ ($game->delivery_mode ?? 'LOCAL') === 'PROMEX_REMOTE' ? 'LOCAL' : 'PROMEX_REMOTE' }}"
-                                                    title="Switch between local and licensed Promex CDN delivery">
-                                                <i class="fas {{ ($game->delivery_mode ?? 'LOCAL') === 'PROMEX_REMOTE' ? 'fa-server' : 'fa-cloud' }}"></i>
-                                            </button>
-                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -753,16 +728,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    document.querySelectorAll('.btn-delivery-toggle').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = `/liteback/games/${this.dataset.id}/delivery`;
-            form.innerHTML = `@csrf<input type="hidden" name="delivery_mode" value="${this.dataset.mode}">`;
-            document.body.appendChild(form);
-            form.submit();
-        });
-    });
+
 });
 </script>
 @endsection

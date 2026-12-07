@@ -28,45 +28,48 @@ namespace VanguardLTE\Console
         protected function schedule(\Illuminate\Console\Scheduling\Schedule $schedule)
         {
             $schedule->command('cedar:settle-crash')->everyMinute()->withoutOverlapping();
-            $schedule->command('queue:work --daemon')->everyMinute()->withoutOverlapping();
-            $schedule->call(function()
-            {
-                \Spatie\DbDumper\Databases\MySql::create()->setDbName(config('database.connections.mysql.database'))->setUserName(config('database.connections.mysql.username'))->setPassword(config('database.connections.mysql.password'))->dumpToFile(base_path() . '/backups/' . date('Hi_dmY') . '.sql');
-            })->daily();
-            $_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332 = 45;
-            $schedule->call(new Schedules\SMSBonuses($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\Securities($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyFiveMinutes();
-            $schedule->call(new Schedules\ShopCreates($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\ShopDeletes($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\Synchronization($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\QuickShops($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\HierarchyUsersCache($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyFiveMinutes();
-            $schedule->call(new Schedules\HotGamesCache($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyThreeHours();
-            $schedule->call(new Schedules\BankDecrease($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyThreeHours();
-            $schedule->call(new Schedules\Notifications($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\ClearLogs($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\GameEvents($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyFiveMinutes();
-            $schedule->call(new Schedules\RemoveGamesWithoutFolder($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\SMSMailings($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
-            $schedule->call(new Schedules\EveryFiveMinutesCleanUp($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyFiveMinutes();
-            $schedule->call(new Schedules\EveryMinuteCleanUp($_obf_0D2F242F2D052B0938193F2D0D2F192F27160616153332))->everyMinute();
+            if (config('queue.default') === 'database') {
+                $schedule->command('queue:work database --stop-when-empty --max-time=45')
+                    ->everyMinute()->withoutOverlapping();
+            }
+
+            $schedule->call(new Schedules\Securities(45))->everyFiveMinutes();
+            $schedule->call(new Schedules\HierarchyUsersCache(45))->everyFiveMinutes();
+            $schedule->call(new Schedules\HotGamesCache(45))->everyThreeHours();
+            $schedule->call(new Schedules\EveryMinuteCleanUp(45))->everyMinute();
+
+            if (config('app.legacy_operator_jobs')) {
+                $schedule->call(new Schedules\SMSBonuses(45))->everyMinute();
+                $schedule->call(new Schedules\ShopCreates(45))->everyMinute();
+                $schedule->call(new Schedules\ShopDeletes(45))->everyMinute();
+                $schedule->call(new Schedules\Synchronization(45))->everyMinute();
+                $schedule->call(new Schedules\QuickShops(45))->everyMinute();
+                $schedule->call(new Schedules\BankDecrease(45))->everyThreeHours();
+                $schedule->call(new Schedules\Notifications(45))->everyMinute();
+                $schedule->call(new Schedules\ClearLogs(45))->everyMinute();
+                $schedule->call(new Schedules\GameEvents(45))->everyFiveMinutes();
+                $schedule->call(new Schedules\RemoveGamesWithoutFolder(45))->everyMinute();
+                $schedule->call(new Schedules\SMSMailings(45))->everyMinute();
+                $schedule->call(new Schedules\EveryFiveMinutesCleanUp(45))->everyFiveMinutes();
+            }
+
+            $hasSportsFeed = static fn () => trim((string) settings('odds_api_key')) !== ''
+                || trim((string) config('sports_feed.api_key')) !== '';
 
             // Sportsbook scheduling tasks
-            $schedule->command('sports:sync:odds-inplay')->everyMinute()->withoutOverlapping();
+            $schedule->command('sports:sync:odds-inplay')->everyMinute()->withoutOverlapping()->when($hasSportsFeed);
             $schedule->command('sports:games:open')->everyMinute();
-            $schedule->command('sports:sync:odds')->everyFiveMinutes();
+            $schedule->command('sports:sync:odds')->everyFiveMinutes()->when($hasSportsFeed);
             $schedule->command('sports:events:cleanup')->hourly();
-            $schedule->command('sports:sync:games')->hourly();
-            $schedule->command('sports:sync:leagues')->daily();
-            $schedule->command('sports:sync:upcoming')->daily();
-            $schedule->command('sports:sync-odds')->everyThirtyMinutes();
-            $schedule->command('sports:settle-matches')->everyFiveMinutes();
+            $schedule->command('sports:sync:games')->hourly()->when($hasSportsFeed);
+            $schedule->command('sports:sync:leagues')->daily()->when($hasSportsFeed);
+            $schedule->command('sports:sync:upcoming')->daily()->when($hasSportsFeed);
+            $schedule->command('sports:sync-odds')->everyThirtyMinutes()->when($hasSportsFeed);
+            $schedule->command('sports:settle-matches')->everyFiveMinutes()->withoutOverlapping();
 
             // Each round carries its own hourly/daily UTC time; settle only due event IDs.
             $schedule->command('casino:draw-lotto')->everyMinute()->withoutOverlapping();
-            // One licensed Hub-cache read per minute; all client reads stay local/CDN-cached.
             $schedule->command('crypto:process-rounds')->everyMinute()->withoutOverlapping();
-            // One signed hourly-epoch Hub cache read; customer browsers use only /stocks-trading/cache.json.
             $schedule->command('stocks:process-rounds')->everyMinute()->withoutOverlapping();
         }
 

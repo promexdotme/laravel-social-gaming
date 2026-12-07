@@ -1,12 +1,14 @@
-# Install PROMEX Gaming Suite 2.0.0
+# Install PROMEX Gaming Suite 2.5.0
 
 ## Requirements
 
-- PHP 8.3 or later compatible with the locked dependencies, including PDO MySQL,
+- PHP 8.5 or later compatible with the locked dependencies, including PDO MySQL,
   cURL, OpenSSL, mbstring, XML/DOM, ZIP, BCMath and Composer-required extensions.
 - MySQL or MariaDB and a fresh, empty database.
 - HTTPS; Apache 2.4 with mod_rewrite and AllowOverride enabled for supplied routing.
 - Writable installer configuration and Laravel storage/bootstrap cache directories.
+
+Before upgrading an existing installation, switch both the web runtime and the CLI used for managed updates to PHP 8.5 or later and verify their extensions.
 
 PHP constraints do not certify every future PHP release. Website PHP and CLI PHP
 must satisfy dependencies for managed updates. CLI readiness is advisory during
@@ -19,14 +21,12 @@ installation; manual updates remain possible without it.
 2. Configure HTTPS and point Apache at the extracted root. Enable the supplied
    .htaccess protections before exposing the installer.
 3. Open `/install`, enter the empty database connection and complete the checks.
-4. Leave the license blank for community use, or activate a domain license.
-5. Change the temporary administrator password immediately. Complete installer
+4. Installation requires no license key.
+5. Sign in as admin with the password you chose during installation. Complete installer
    cleanup; resolve permission errors and retry cleanup before going public.
 6. Configure branding, delivery, providers and authorized games.
 
-Keep APP_ENV=production and APP_DEBUG=false. Never enable development OTP preview
-on a public installation. License activation alone does not prove delivery;
-verify your delivery configuration.
+Keep APP_ENV=production and APP_DEBUG=false. Configure your own provider credentials before enabling live feeds or OTP delivery.
 
 Nginx does not read .htaccess. Its configuration must reproduce the root routing
 and asset layout and deny internal application directories, SQL, archives,
@@ -48,20 +48,26 @@ Keep platform checks enabled. Root install.sql is a curated public template, not
 a production backup. Do not substitute `migrate --seed` for the installer: generic
 seeders do not reproduce the curated baseline.
 
-## Games, services and updates
+## Game folders and existing sites
 
-Legacy assets are supplied separately and hosted under your own
-`games/ExactGameName/`. There is no legacy CDN or reverse proxy. Customer handlers
-and views are included; protected CEDAR assets and engines remain on the licensed Hub.
+Install game files on the operator's server and preserve their original paths.
+The Apache rules in the repository route historical socket configuration URLs
+and CEDAR runtime asset URLs locally. Nginx operators must reproduce those
+mappings. Keep PHP sources, server seeds, and application storage private.
 
-Managed services default to https://clients.377.live. Do not carry local .test
-service URLs or Laragon PHP paths to production. If needed, configure
-PROMEX_PHP_BINARY with that host's compatible PHP CLI executable.
+Before upgrading an existing site, stop new play, finish or reconcile outstanding
+CEDAR rounds on the old version, and back up the database and files. Then install
+the new core and run its migrations. Previously settled rounds remain in the
+operator database. Verify web and CLI PHP versions before bringing play online.
 
-Activate optional services under **Store & License**. **Backup & Update** fetches
-signed incremental patches for eligible installations; community operators apply
-GitHub changes and relevant migrations manually. See [PATCHES.md](PATCHES.md).
-Backups and restoration remain your responsibility.
+## Scheduled games and background jobs
 
-Never run the installer or import install.sql over an existing installation.
-Preserve its .env/APP_KEY, database, storage, uploads, games and installation lock.
+For timed draws, round settlement and configured sports feeds, add one cron entry under the site's application user. Replace both paths with the actual PHP 8.5+ CLI binary and the installed suite directory.
+
+```cron
+* * * * * /absolute/path/to/php /absolute/path/to/suite/casino/artisan schedule:run
+```
+
+Run `php artisan schedule:list` from `casino/` to inspect the schedule. New installations process queue jobs inline. Existing database queues drain in bounded runs. If you selected another asynchronous backend such as Redis, run a supervised queue worker for that backend.
+
+Legacy shop provisioning and deletion, catalog removal, bulk SMS, bank adjustments and legacy housekeeping require an explicit `LEGACY_OPERATOR_JOBS=true` in the environment. Leave it off for a standard installation. Schedule database backups with your hosting provider. The configured sports feed imports final scores for supported fixtures. Sports wagers stay pending until each match has a recorded final result.

@@ -31,7 +31,6 @@ class WinChecker
         $lmi = [];
         $lmv = [];
         
-        var_dump('1_1');
 				$totalWin = 0;
         $winSymbols = [];
         foreach($this->paylines as $index => $payline){
@@ -64,7 +63,6 @@ class WinChecker
             // calc the win amount according to the win symbol and number of symbols
             if($multiplier > 1)
               $multiplier -= 1;
-						var_dump('winSymbol='.$winSymbol.' cnt='.$cnt.' multiplier='.$multiplier);
             $win = round($this->paytable[$winSymbol][count($this->paytable[$winSymbol]) - $cnt] * $bet * $multiplier, 2); // access the paytable element from the end
             // if the line is a win line then put the positions and win amount to an array
             if ($win > 0){
@@ -80,9 +78,7 @@ class WinChecker
                 }
                 $totalWin += $win;
             }
-						var_dump('1_2_2_'.$index.'_'.$pur);
         }
-				var_dump('1_3');
         if(count($lmi)){
           $SlotArea['lmi'] = implode(',', $lmi);
           $SlotArea['lmv'] = implode(',', $lmv);

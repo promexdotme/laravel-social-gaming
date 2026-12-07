@@ -1,6 +1,8 @@
 <?php 
 namespace VanguardLTE\Http\Controllers\Api\Auth
 {
+    use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
+
     include_once(base_path() . '/app/ShopCore.php');
     include_once(base_path() . '/app/ShopGame.php');
     class AuthController extends \VanguardLTE\Http\Controllers\Api\ApiController

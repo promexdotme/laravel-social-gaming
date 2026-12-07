@@ -9,21 +9,21 @@ class Statistic
         else $addName = '';
         \VanguardLTE\StatGame::create([
             'user_id' => $user->id,
-            'balance' => (double)$user->balance,
-            'bet' => (double)$bet,
-            'win' => (double)$win,
+            'balance' => (float)$user->balance,
+            'bet' => (float)$bet,
+            'win' => (float)$win,
             'game' => $game->name.$addName,
-            'in_game' => (double)$toSlotBank,
-            'in_jpg' => (double)$toJackpot,
-            'in_profit' => (double)$toProfit,
+            'in_game' => (float)$toSlotBank,
+            'in_jpg' => (float)$toJackpot,
+            'in_profit' => (float)$toProfit,
             'denomination' => $game->denomination,
             'shop_id' => $user->shop_id,
-            'slots_bank' => (double)$bank->slots,
-            'bonus_bank' => (double)$bank->bonus,
-            'fish_bank' => (double)$bank->fish_bank,
-            'table_bank' => (double)$bank->table_bank,
-            'little_bank' => (double)$bank->little,
-            'total_bank' => (double)$bank->slots + $bank->bonus + $bank->fish_bank + $bank->table_bank + $bank->little,
+            'slots_bank' => (float)$bank->slots,
+            'bonus_bank' => (float)$bank->bonus,
+            'fish_bank' => (float)$bank->fish_bank,
+            'table_bank' => (float)$bank->table_bank,
+            'little_bank' => (float)$bank->little,
+            'total_bank' => (float)$bank->slots + $bank->bonus + $bank->fish_bank + $bank->table_bank + $bank->little,
             //'symbols' => self::getSymbols($slotArea)
         ]);
     }

@@ -30,7 +30,7 @@ final class CedarGameRegistry
         } catch (\Throwable $e) {
             return null;
         }
-        if (!is_array($manifest) || ($manifest['name'] ?? null) !== $name || ($manifest['engine'] ?? null) !== 'slot') return null;
+        if (!is_array($manifest) || ($manifest['name'] ?? null) !== $name || !in_array($manifest['engine'] ?? null, ['slot', 'arcade'], true)) return null;
         $entry = $manifest['entry'] ?? 'index.html';
         if (!is_string($entry) || !preg_match('/^[A-Za-z0-9._-]+$/D', $entry)) return null;
         if (!is_file(dirname($path) . DIRECTORY_SEPARATOR . $entry)) return null;
@@ -85,13 +85,14 @@ final class CedarGameRegistry
 
     public static function isRegisteredSlot(string $name): bool
     {
-        return is_array(config('cedar_slots.' . $name)) || self::manifest($name) !== null;
+        return is_array(config('cedar_slots.' . $name)) || (self::manifest($name)['engine'] ?? null) === 'slot';
     }
 
     public static function supportsLocalMath(string $name): bool
     {
         $manifest = self::manifest($name);
         if (!$manifest) return false;
+        if (in_array($name, CedarArcadeService::GAMES, true) || $name === 'Cedarcules') return true;
         $file = $manifest['math'] ?? 'math.json';
         return is_string($file) && preg_match('/^[A-Za-z0-9._-]+$/D', $file) === 1
             && is_file(self::root() . DIRECTORY_SEPARATOR . $name . DIRECTORY_SEPARATOR . $file);
@@ -177,7 +178,7 @@ final class CedarGameRegistry
                 $values = [
                     'title' => (string) ($manifest['title'] ?? $name), 'label' => 'CEDAR',
                     'source_type' => self::SOURCE_TYPE, 'custom_path' => "/CedarGames/{$name}/{$manifest['entry']}",
-                    'delivery_mode' => self::supportsLocalMath($name) ? 'LOCAL' : 'PROMEX_REMOTE',
+                    'delivery_mode' => 'LOCAL',
                     'view' => 1, 'device' => 2, 'updated_at' => now(),
                 ];
                 if ($existing) {
@@ -219,7 +220,7 @@ final class CedarGameRegistry
                 if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{1,99}$/D', $name)
                     || in_array($name, self::RETIRED_GAMES, true)
                     || ($remote['availability'] ?? null) !== 'active'
-                    || !preg_match('#^/cedar/games/' . preg_quote($name, '#') . '/[A-Za-z0-9._/-]+$#D', (string) ($remote['entry_path'] ?? ''))) {
+                    || !preg_match('#^/CedarGames/' . preg_quote($name, '#') . '/[A-Za-z0-9._/-]+$#D', (string) ($remote['entry_path'] ?? ''))) {
                     $results[] = ['name' => $name ?: 'unknown', 'status' => 'skipped', 'message' => 'Invalid or retired catalog entry.'];
                     continue;
                 }
@@ -238,7 +239,7 @@ final class CedarGameRegistry
                     'label' => 'CEDAR',
                     'source_type' => self::SOURCE_TYPE,
                     'custom_path' => (string) $remote['entry_path'],
-                    'delivery_mode' => 'PROMEX_REMOTE',
+                    'delivery_mode' => 'LOCAL',
                     'device' => 2,
                     'updated_at' => now(),
                 ];
@@ -262,7 +263,7 @@ final class CedarGameRegistry
                     ->whereIn('category_id', DB::table('categories')->whereIn('href', self::CATEGORY_HREFS)->pluck('id'))
                     ->delete();
                 DB::table('game_categories')->updateOrInsert(['game_id' => $id, 'category_id' => $category], []);
-                $results[] = ['name' => $name, 'status' => $status, 'message' => 'Licensed hosted game is ready.'];
+                $results[] = ['name' => $name, 'status' => $status, 'message' => 'Local game is ready.'];
             }
             return $results;
         }, 3);

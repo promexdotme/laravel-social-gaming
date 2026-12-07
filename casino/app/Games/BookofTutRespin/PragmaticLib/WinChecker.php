@@ -64,12 +64,10 @@ class WinChecker
 				// 	$fss = array_merge($fss, $fsSlotArea[2]);
 				// }
         // =================== Free Spin Slot Area End ===================
-        var_dump('1_1');
 				$totalWin = 0;
         $winSymbols = [];
         $rsWinLines = [];
         foreach($this->paylines as $index => $payline){
-						var_dump('1_2_1_'.$index);
             // fetch symbols which are in win line patterns from slot area
             $line = [];
             foreach($payline as $key => $value){
@@ -91,10 +89,7 @@ class WinChecker
                 }
             }
             // calc the win amount according to the win symbol and number of symbols
-						var_dump('1_2_1_'.$index.'_0');
-						var_dump($winSymbol, $cnt);
             $win = round($this->paytable[$winSymbol][count($this->paytable[$winSymbol]) - $cnt] * $bet, 2); // access the paytable element from the end
-						var_dump('1_2_1_'.$index.'_1');
             // if the line is a win line then put the positions and win amount to an array
             if ($win > 0){
                 $winPositions = [];
@@ -102,12 +97,9 @@ class WinChecker
                     if($col < $cnt)
                         $winPositions[] = $payline[$col] * 5 + $col;
                 }
-								var_dump('1_2_1_'.$index.'_2');
                 $winSymbols[] = ['WinSymbol' => $winSymbol, 'CountSymbols' => $cnt, 'Pay' => number_format($win, 2, ".", ""), 'Positions' => $winPositions, 'l' => $index];
-								var_dump('1_2_1_'.$index.'_3');
                 $totalWin += $win;
             }
-						var_dump('1_2_2_'.$index.'_'.$pur);
             // ===================  FS win calculation Begin ===================
             // if($log && array_key_exists('fs', $log) && array_key_exists('ms', $log)){
 						// 	var_dump('1_2_3_'.$index);
@@ -125,7 +117,6 @@ class WinChecker
             // ===================  FS win calculation End ===================
             // ===================  RS win calculation Begin ===================
             if(array_key_exists('trail', $SlotArea)){
-							var_dump('RS win calculation');
 							$rsLine = [];
               $winPositions = [];
 							foreach($payline as $key1 => $value1){
@@ -137,14 +128,12 @@ class WinChecker
 							$rsWinSymbols = array_count_values($rsLine);
 							$cnt = array_key_exists($SlotArea['trail'], $rsWinSymbols) ? $rsWinSymbols[$SlotArea['trail']] : 1;	
 							$win = round($this->paytable[$SlotArea['trail']][count($this->paytable[$SlotArea['trail']]) - $cnt] * $bet, 2);
-							var_dump(implode(',', $rsLine), $SlotArea['trail'], $cnt, $win);
 							$rswin += $win;
               if($win > 0)
                 $rsWinLines[] = ['Pay' => number_format($win, 2, ".", ""), 'Positions' => $winPositions, 'l' => $index];
             }
             // ===================  RS win calculation End ===================
         }
-				var_dump('1_3');
         // if it is the last respin 
         if(array_key_exists('rs_t', $SlotArea)){
           $SlotArea['rswin'] = $rswin;
@@ -154,7 +143,6 @@ class WinChecker
           $SlotArea['g'] = '{ep:{'.implode(',', $rsWinLines).'}}';
         }
         if(array_key_exists('rs_t', $SlotArea)){
-          var_dump('fs='.array_key_exists('fs', $log).' trail='.array_key_exists('trail', $SlotArea).' rs_t='.array_key_exists('rs_t', $SlotArea).' rs_c='.array_key_exists('rs_c', $SlotArea));
           $totalWin = 0;
           $winSymbols = [];
         }

@@ -115,6 +115,9 @@ namespace VanguardLTE
         public static function boot()
         {
             parent::boot();
+            self::created(function ($shop) {
+                GameBank::firstOrCreate(['shop_id' => $shop->id]);
+            });
             self::saved(function($model)
             {
                 Shop::where('id', $model->id)->update(['name' => Lib\Functions::remove_emoji($model->name)]);

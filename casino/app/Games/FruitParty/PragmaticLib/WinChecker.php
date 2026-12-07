@@ -42,7 +42,6 @@ class WinChecker
             }
             $win = round($this->paytable[$group['symbol']][count($this->paytable[$group['symbol']]) - count($group['pos'])] * $bet * $group['multi'], 2); // access the paytable element from the end
             if ($win > 0){
-                var_dump('symbol='.$group['symbol'].' pos='.implode(',', $group['pos']));
                 $winPositions = $group['pos'];
                 $winSymbols[] = ['WinSymbol' => $group['symbol'], 'CountSymbols' => count($group['pos']), 'Pay' => $win, 'Positions' => $winPositions];
                 $totalWin += $win;

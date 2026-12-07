@@ -16,7 +16,7 @@ final class InstallerPhpCli
             $process->setTimeout(15)->run();
             $result = json_decode(trim($process->getOutput()), true);
             if (!$process->isSuccessful() || trim($process->getErrorOutput()) !== '' || !is_array($result)
-                || ($result['sapi'] ?? '') !== 'cli' || ($result['version'] ?? 0) < 80300 || !isset($result['missing']) || $result['missing']) return $failed;
+                || ($result['sapi'] ?? '') !== 'cli' || ($result['version'] ?? 0) < 80500 || !isset($result['missing']) || $result['missing']) return $failed;
             return ['ok' => true, 'binary' => str_replace('\\', '/', $result['binary']), 'message' => 'PHP CLI and required extensions are ready for updates and database migrations.'];
         } catch (\Throwable $e) {
             return $failed;
