@@ -99,7 +99,7 @@ a recipe (all fields required):
 }
 ```
 
-Run `php tools/packaging/build_patch.php BEFORE AFTER recipe.json PRIVATE_KEY patch-core-2-0-1.zip`.
+PROMEX built and signed these historical packages with its internal packaging tools.
 Use the authorized release signing key matching the installation's trust anchor;
 never commit or package that private key. The builder computes before/after SHA-256
 hashes and signs the manifest. Existing output files are not overwritten.
