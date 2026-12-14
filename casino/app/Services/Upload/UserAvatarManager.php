@@ -68,7 +68,7 @@ class UserAvatarManager
      */
     private function userHasUploadedAvatar(User $user)
     {
-        return $user->avatar && ! str_contains($user->avatar, ['http', 'gravatar']);
+        return is_string($user->avatar) && preg_match('/^[A-Za-z0-9_-]{1,128}\.png$/D', $user->avatar) === 1;
     }
 
     /**

@@ -263,7 +263,7 @@ Route::post('payment/webhook/xtopay', [\VanguardLTE\Http\Controllers\Web\Fronten
  *
  */
 Route::prefix('liteback')
-    ->middleware(['auth', 'checker'])
+    ->middleware(['auth', 'only_for_admin', 'checker'])
     ->namespace('Liteback')
     ->group(function () {
         Route::get('/help/{locale?}', ['as' => 'liteback.help', 'uses' => 'HelpController@index'])->where('locale', 'en|fr|es|ru|tr|ar|he');

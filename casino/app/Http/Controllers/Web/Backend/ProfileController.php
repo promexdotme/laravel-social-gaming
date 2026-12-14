@@ -47,7 +47,7 @@ namespace VanguardLTE\Http\Controllers\Web\Backend
         }
         public function updateDetails(\VanguardLTE\Http\Requests\User\UpdateProfileDetailsRequest $request)
         {
-            $this->users->update($this->theUser->id, $request->except('role_id', 'status', 'shops'));
+            $this->theUser->forceFill($request->safe()->only(['first_name', 'last_name', 'birthday', 'language']))->save();
             event(new \VanguardLTE\Events\User\UpdatedProfileDetails());
             return redirect()->back()->withSuccess(trans('app.profile_updated_successfully'));
         }
@@ -69,18 +69,18 @@ namespace VanguardLTE\Http\Controllers\Web\Backend
         }
         public function updateAvatarExternal(\Illuminate\Http\Request $request, \VanguardLTE\Services\Upload\UserAvatarManager $avatarManager)
         {
+            $data = $request->validate(['url' => ['required', 'string', 'url:http,https', 'max:2048']]);
             $avatarManager->deleteAvatarIfUploaded($this->theUser);
-            return $this->handleAvatarUpdate($request->get('url'));
+            return $this->handleAvatarUpdate($data['url']);
         }
         public function updateLoginDetails(\VanguardLTE\Http\Requests\User\UpdateProfileLoginDetailsRequest $request)
         {
-            $data = $request->except('role', 'status');
-            if( trim($data['password']) == '' ) 
-            {
-                unset($data['password']);
-                unset($data['password_confirmation']);
+            $data = $request->safe()->only(['username', 'email', 'password']);
+            $data = array_filter($data, static fn ($value) => $value !== null && $value !== '');
+            if (isset($data['email']) && strcasecmp($data['email'], (string) $this->theUser->email) !== 0) {
+                $data['email_verified_at'] = null;
             }
-            $this->users->update($this->theUser->id, $data);
+            $this->theUser->forceFill($data)->save();
             return redirect()->route('backend.profile')->withSuccess(trans('app.login_updated'));
         }
         public function activity(\VanguardLTE\Repositories\Activity\ActivityRepository $activitiesRepo, \Illuminate\Http\Request $request)

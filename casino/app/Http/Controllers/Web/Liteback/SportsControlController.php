@@ -215,30 +215,4 @@ class SportsControlController extends Controller
 
         return redirect()->back()->with('success', 'Sportsbook settings updated.');
     }
-
-    protected function updateEnvFile(array $data): bool
-    {
-        $path = base_path('.env');
-        if (!file_exists($path)) {
-            return false;
-        }
-
-        $content = file_get_contents($path);
-        foreach ($data as $key => $value) {
-            $escapedValue = $value;
-            if (preg_match('/\s/m', $value)) {
-                $escapedValue = '"' . str_replace('"', '\\"', $value) . '"';
-            }
-
-            $pattern = '/^' . preg_quote($key, '/') . '=.*/m';
-            $line = $key . '=' . $escapedValue;
-            if (preg_match($pattern, $content)) {
-                $content = preg_replace($pattern, $line, $content);
-            } else {
-                $content = rtrim($content) . "\n" . $line . "\n";
-            }
-        }
-
-        return file_put_contents($path, $content) !== false;
-    }
 }

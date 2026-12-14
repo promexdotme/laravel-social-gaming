@@ -18,7 +18,7 @@
 | Paid games-folder access | One month of Google Drive downloads for the purchasing email. Installed game packs continue to run locally. |
 | Paid commercial use | A separate written agreement with PROMEX for any use for profit, including commercial use of a slot you create. |
 
-**2.5.0 · Laravel 13 · PHP 8.5+**
+**2.5.1 · Laravel 13 · PHP 8.5+**
 
 [Live demo](https://casinoduliban.com/) · [Product and licensing](https://promex.me/platforms/promex-gaming-suite/) · [GitHub releases](https://github.com/promexdotme/laravel-social-gaming/releases) · [Update guide](UPDATE.md)
 

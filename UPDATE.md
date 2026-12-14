@@ -27,3 +27,15 @@ Review the [installation guide](INSTALL.md#scheduled-games-and-background-jobs) 
 ## Rollback
 
 Stop writes and workers. Restore the previous release, matching PHP handler and web configuration, and restore the corresponding database snapshot before reopening the site. If any play occurred after cutover, preserve its ledger and reconcile those transactions before restoring an older snapshot.
+
+## Fresh server after an incident
+
+Build from a reviewed source snapshot. Start with a clean database or review data on an isolated copy before importing it. Review administrator accounts, sessions, job queues, settings and payment configuration. Keep forensic backups outside the web root.
+
+Create the production environment on the new host. Use a dedicated database user and a unique database password for each installation. Rotate any session-signing, payment, SMTP and service credentials the old server could read. Configure `XTO_PAY_TOKEN` through the server environment and rebuild the Laravel configuration cache. Liteback shows whether the token is set and limits access to administrators.
+
+For a restored database, reconcile unfinished CEDAR rounds and plan how to recover encrypted settings before replacing the Laravel application key. Invalidate sessions and rebuild cached configuration on the new host.
+
+Keep payment or wallet infrastructure separate from Gaming Suite. Run PHP-FPM and scheduled jobs as an unprivileged application user. Have a deployment user own the code, dependencies and environment. Give the web user write access only to required runtime directories. Restrict access to the installer during setup and remove it before reopening traffic.
+
+Exclude actual environments, access records, incident notes, old SQL dumps, backups and runtime logs from the upload. Use the prepack allowlist and check the exact archive. Before reopening, verify that the web server denies access to private files, player accounts cannot reach Liteback, and the demo can sign in and settle test rounds under the application user.

@@ -178,8 +178,8 @@
                     <div class="form-group row">
                         <label class="col-sm-3 col-form-label">Merchant JWT Token</label>
                         <div class="col-sm-9">
-                            <input type="password" name="payment_xto_token" class="form-control" value="{{ env('XTO_PAY_TOKEN', settings('payment_xto_token', config('payments.drivers.xtopay.token'))) }}" placeholder="Enter Merchant JWT Token">
-                            <small class="text-muted">The secret token will be saved securely to the <code>.env</code> file (<code>XTO_PAY_TOKEN</code>) to prevent database leaks.</small>
+                            <p class="form-control-plaintext mb-0">{{ config('payments.drivers.xtopay.token') ? 'Configured' : 'Not configured' }}</p>
+                            <small class="text-muted">Set or rotate <code>XTO_PAY_TOKEN</code> in the server environment.</small>
                         </div>
                     </div>
                     <div class="form-group row">

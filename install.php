@@ -1,6 +1,6 @@
 <?php
 /**
- * Promex Gaming Suite v2.5.0 - Turnkey Web Installer
+ * Promex Gaming Suite v2.5.1 - Turnkey Web Installer
  * Easy 1-click database initialization, admin setup, and environment config.
  */
 
@@ -121,6 +121,40 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
             throw new InvalidArgumentException('Enter an administrator password of 12 to 72 bytes.');
         }
 
+        if (!preg_match('/^[a-zA-Z0-9_.:\[\]-]+$/D', $dbHost)
+            || filter_var($dbPort, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]]) === false
+            || !preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $dbName)) {
+            throw new InvalidArgumentException('Enter a valid database host, port and database name.');
+        }
+
+        $generatedAppKey = 'base64:' . base64_encode(random_bytes(32));
+
+        // Validate and render environment values before touching the database.
+        $envExample = __DIR__ . '/casino/.env.example';
+        $baseEnv = file_exists($envExample) ? file_get_contents($envExample) : (file_exists($envFile) ? file_get_contents($envFile) : '');
+
+        $replacements = [
+            'APP_NAME' => $appName,
+            'APP_ENV' => 'production',
+            'PROMEX_PHP_BINARY' => $cliCheck['ok'] ? $cliCheck['binary'] : ($cliOverride ?: 'php'),
+            'APP_KEY' => $generatedAppKey,
+            'APP_DEBUG' => 'false',
+            'APP_URL' => $appUrl,
+            'DB_CONNECTION' => 'mysql',
+            'DB_HOST' => $dbHost,
+            'DB_PORT' => $dbPort,
+            'DB_DATABASE' => $dbName,
+            'DB_USERNAME' => $dbUser,
+            'DB_PASSWORD' => $dbPass,
+            'DB_PREFIX' => 'w_',
+            'CACHE_DRIVER' => 'database',
+            'SESSION_DRIVER' => 'database',
+            'QUEUE_CONNECTION' => 'sync',
+            'WHATSAPP_MODE' => 'meta',
+        ];
+
+        $baseEnv = \VanguardLTE\Support\InstallerEnvironment::render($baseEnv, $replacements);
+
         // 1. Locate SQL Dump
         $foundDump = null;
         foreach ($dumpFiles as $df) {
@@ -188,45 +222,12 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
         }
 
         // 6. Generate APP_KEY
-        $generatedAppKey = 'base64:' . base64_encode(random_bytes(32));
-
-        // 7. Write production casino/.env
-        $envExample = __DIR__ . '/casino/.env.example';
-        $baseEnv = file_exists($envExample) ? file_get_contents($envExample) : (file_exists($envFile) ? file_get_contents($envFile) : '');
-
-        $replacements = [
-            'APP_NAME' => $appName,
-            'APP_ENV' => 'production',
-            'PROMEX_PHP_BINARY' => $cliCheck['ok'] ? $cliCheck['binary'] : ($cliOverride ?: 'php'),
-            'APP_KEY' => $generatedAppKey,
-            'APP_DEBUG' => 'false',
-            'APP_URL' => $appUrl,
-            'DB_CONNECTION' => 'mysql',
-            'DB_HOST' => $dbHost,
-            'DB_PORT' => $dbPort,
-            'DB_DATABASE' => $dbName,
-            'DB_USERNAME' => $dbUser,
-            'DB_PASSWORD' => $dbPass,
-            'DB_PREFIX' => 'w_',
-            'CACHE_DRIVER' => 'database',
-            'SESSION_DRIVER' => 'database',
-            'QUEUE_CONNECTION' => 'sync',
-            'WHATSAPP_MODE' => 'meta',
-        ];
-
-        foreach ($replacements as $k => $v) {
-            if (preg_match("/^{$k}=.*/m", $baseEnv)) {
-                $baseEnv = preg_replace("/^{$k}=.*/m", "{$k}=\"{$v}\"", $baseEnv);
-            } else {
-                $baseEnv .= "\n{$k}=\"{$v}\"";
-            }
-        }
-
-        if (file_put_contents(__DIR__ . '/casino/.env', trim($baseEnv) . "\n", LOCK_EX) === false) {
+        // 7. Write the validated application environment.
+        if (file_put_contents(__DIR__ . '/casino/.env', $baseEnv, LOCK_EX) === false) {
             throw new Exception('Unable to save application configuration. Check folder permissions.');
         }
         if (file_exists(__DIR__ . '/.env')) {
-            if (file_put_contents(__DIR__ . '/.env', trim($baseEnv) . "\n", LOCK_EX) === false) {
+            if (file_put_contents(__DIR__ . '/.env', $baseEnv, LOCK_EX) === false) {
                 throw new Exception('Unable to update root application configuration.');
             }
         }
@@ -262,7 +263,7 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Promex Gaming Suite v2.5.0 - 1-Click Installer</title>
+    <title>Promex Gaming Suite v2.5.1 - 1-Click Installer</title>
     <style>
         :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --primary: #0ea5e9; }
         * { box-sizing: border-box; }
@@ -297,7 +298,7 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
 <div class="card">
     <div class="logo-wrap">
         <span class="badge">Laravel 13 • Turnkey Edition</span>
-        <h1>Promex Gaming Suite v2.5.0</h1>
+        <h1>Promex Gaming Suite v2.5.1</h1>
         <p>1-Click Turnkey Installation & Setup Wizard</p>
     </div>
 

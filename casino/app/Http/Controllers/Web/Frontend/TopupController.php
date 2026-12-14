@@ -597,7 +597,7 @@ class TopupController extends Controller
         if ($driver === 'xtopay') {
             $cfg = [
                 'enabled' => settings('payment_xto_enabled', config('payments.drivers.xtopay.enabled')),
-                'token' => env('XTO_PAY_TOKEN', settings('payment_xto_token', config('payments.drivers.xtopay.token'))),
+                'token' => config('payments.drivers.xtopay.token'),
                 'website_name' => settings('payment_xto_website_name', config('payments.drivers.xtopay.website_name')),
                 'allowed_methods' => settings('payment_xto_methods', config('payments.drivers.xtopay.allowed_methods')),
             ];

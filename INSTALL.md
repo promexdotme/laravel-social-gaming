@@ -1,4 +1,4 @@
-# Install PROMEX Gaming Suite 2.5.0
+# Install PROMEX Gaming Suite 2.5.1
 
 ## Requirements
 

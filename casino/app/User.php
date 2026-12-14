@@ -180,7 +180,7 @@ namespace VanguardLTE
         }
         public function setBirthdayAttribute($value)
         {
-            $this->attributes['birthday'] = (trim($value) ?: null);
+            $this->attributes['birthday'] = (trim((string) $value) ?: null);
         }
         public function gravatar()
         {
