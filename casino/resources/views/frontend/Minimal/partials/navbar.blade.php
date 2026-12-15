@@ -183,7 +183,7 @@
         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-md shadow-primary/20 flex-shrink-0">
             <span class="material-symbols-outlined text-white text-lg" style="font-variation-settings: 'FILL' 1;">park</span>
         </div>
-        <span class="font-extrabold text-sm tracking-tight text-white truncate">CASINO LIBAN</span>
+        <span class="font-extrabold text-sm tracking-tight text-white truncate">{{ strtoupper($brandName) }}</span>
     </a>
     
     <div class="flex items-center gap-2 flex-shrink-0">
