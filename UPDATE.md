@@ -1,6 +1,6 @@
 # Updating an existing Gaming Suite installation to 2.5
 
-Use this guide for the 2.5 release candidate. Schedule a maintenance window. Keep the previous release available throughout testing.
+Use this guide for the 2.5 series. Schedule a maintenance window. Keep the previous release available throughout testing.
 
 ## Before the update
 
@@ -17,6 +17,14 @@ Use this guide for the 2.5 release candidate. Schedule a maintenance window. Kee
 5. Using a test account, check login, a local game launch, a CEDAR settlement and replay, and wallet history. A retry should leave the balance unchanged. Verify operator-configured feeds and messaging if enabled. Resume workers, schedules and traffic after the checks pass.
 
 The migrations add a zero-balance game bank for each shop that lacks one. Existing bank balances are preserved. Verify the shop bank and operator bankroll settings before allowing play.
+
+Starting with 2.5.2, upgrades and fresh installs also create four minimally funded jackpot rows for each shop with no jackpot rows. They use valid preset indexes and a zero contribution rate. Existing jackpot configurations and balances are preserved. Shops with a partial set keep their existing rows and should be reviewed before enabling games that require four pools.
+
+### Legacy browser loaders on nginx
+
+Apache handles the provider routes through the supplied `.htaccess`. On nginx, route `/games/<game>/gs2c/html5Game.html` through the same front controller as the game launch. Do the same for `/games/<game>/index.html` when that game ships `desktop/bootstrap.js` beside its entry document. A desktop-only bundle then selects its desktop client on phones. Existing mobile clients still load on supported devices.
+
+For these two layouts, let missing `desktop/customizations.info` and `mobile/customizations.info` requests reach the front controller instead of returning nginx's static 404. A real file takes precedence. The application returns an empty configuration only after confirming the game is accessible and the requested device bootstrap exists. Route the exact optional provider endpoints `/operator_logos/logo_info.js`, `/gs2c/announcements/unread`, `/gs2c/promo/frb/available` and missing `/games/wurfl.js` through the front controller as well. Preserve the private-path rules and static delivery for other game files.
 
 When testing SugarRush, verify that a winning cluster uses the configured payout table and a cascade retains the nonwinning symbols. Test a second spin and check the wallet history before enabling the title for players.
 

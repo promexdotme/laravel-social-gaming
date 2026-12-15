@@ -32,6 +32,11 @@ Options -Indexes
 
     RewriteRule ^games/socket_config2?\.json$ index.php [END]
 
+    # Give desktop-only provider packs the right client without editing their files.
+    RewriteRule ^games/[A-Za-z0-9_]+/gs2c/html5Game\.html$ index.php [END]
+    RewriteCond %{DOCUMENT_ROOT}/games/$1/desktop/bootstrap.js -f
+    RewriteRule ^games/([A-Za-z0-9_]+)/index\.html$ index.php [END]
+
     # Existing CEDAR game packs use these public asset URLs.
     RewriteRule ^cedar/runtime/promex-html-game\.js$ js/promex-html-game.js [END,NC]
     RewriteRule ^cedar/runtime/(arcade\.(?:css|js))$ CedarGames/_arcade/$1 [END,NC]

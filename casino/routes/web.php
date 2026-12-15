@@ -164,7 +164,16 @@ Route::namespace ('Frontend')->middleware(['siteisclosed', 'checker'])->group(fu
     Route::post('game/{game}/server', ['as' => 'frontend.game.server', 'uses' => 'GamesController@server'])->middleware(\VanguardLTE\Http\Middleware\ProtectGameRequests::class);
 
     // Optional provider compatibility. Existing physical files bypass Laravel
-    // in the root .htaccess, so these routes answer only genuinely missing URLs.
+    // except for the two game launch documents explicitly routed to Laravel.
+    Route::get('games/{game}/gs2c/html5Game.html', 'ProviderCompatibilityController@gs2cLoader')
+        ->where('game', '[A-Za-z0-9_]+');
+    Route::get('games/{game}/index.html', 'ProviderCompatibilityController@gs2cLoader')
+        ->where('game', '[A-Za-z0-9_]+');
+    Route::get('games/{game}/{device}/customizations.info', 'ProviderCompatibilityController@gs2cCustomizations')
+        ->where(['game' => '[A-Za-z0-9_]+', 'device' => 'desktop|mobile']);
+    Route::get('games/{game}/{layout}/{device}/customizations.info', 'ProviderCompatibilityController@gs2cCustomizations')
+        ->where(['game' => '[A-Za-z0-9_]+', 'layout' => 'gs2c', 'device' => 'desktop|mobile']);
+    Route::get('games/wurfl.js', 'ProviderCompatibilityController@gs2cDevice');
     Route::get('operator_logos/logo_info.js', [
         'as' => 'frontend.provider.operator_logo_info',
         'uses' => 'ProviderCompatibilityController@operatorLogoInfo',

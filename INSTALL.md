@@ -1,4 +1,6 @@
-# Install PROMEX Gaming Suite 2.5.1
+# Install PROMEX Gaming Suite 2.5.2
+
+For nginx installations, configure the provider loader and customization routes in the [update guide](UPDATE.md#legacy-browser-loaders-on-nginx) before testing separately supplied legacy games.
 
 ## Requirements
 

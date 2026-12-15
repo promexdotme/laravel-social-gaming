@@ -1,6 +1,6 @@
 <?php
 /**
- * Promex Gaming Suite v2.5.1 - Turnkey Web Installer
+ * Promex Gaming Suite v2.5.2 - Turnkey Web Installer
  * Easy 1-click database initialization, admin setup, and environment config.
  */
 
@@ -263,7 +263,7 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Promex Gaming Suite v2.5.1 - 1-Click Installer</title>
+    <title>Promex Gaming Suite v2.5.2 - 1-Click Installer</title>
     <style>
         :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --primary: #0ea5e9; }
         * { box-sizing: border-box; }
@@ -298,7 +298,7 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
 <div class="card">
     <div class="logo-wrap">
         <span class="badge">Laravel 13 • Turnkey Edition</span>
-        <h1>Promex Gaming Suite v2.5.1</h1>
+        <h1>Promex Gaming Suite v2.5.2</h1>
         <p>1-Click Turnkey Installation & Setup Wizard</p>
     </div>
 
