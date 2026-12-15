@@ -1,6 +1,6 @@
 @extends('frontend.Minimal.layouts.clean')
 
-@section('page-title', 'Casino du Liban - Premier Social Gaming Lobby')
+@section('page-title', 'Social Gaming Lobby | ' . settings('app_name', '377 Demo'))
 
 @section('content')
 

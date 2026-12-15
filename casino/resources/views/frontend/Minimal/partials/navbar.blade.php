@@ -1,5 +1,5 @@
 @php
-    $brandName = settings('app_name') ?: 'Casino du Liban';
+    $brandName = settings('app_name') ?: '377 Demo';
     $brandTagline = settings('brand_tagline') ?: 'Social Gaming';
     $brandLogoPath = settings('brand_logo_path');
     $cedarBrand = settings('cedar_display_name') ?: 'CEDAR';

@@ -63,7 +63,7 @@ class PolymarketService
             try {
                 $response = Http::timeout(8)
                     ->withHeaders([
-                        'User-Agent' => 'CasinoDuLiban/SocialGaming/2.0',
+                        'User-Agent' => 'PROMEX/SocialGaming/2.0',
                         'Accept' => 'application/json',
                     ])
                     ->get('https://gamma-api.polymarket.com/public-search', ['q' => $keyword]);
@@ -98,7 +98,7 @@ class PolymarketService
             try {
                 $response = Http::timeout(8)
                     ->withHeaders([
-                        'User-Agent' => 'CasinoDuLiban/SocialGaming/2.0',
+                        'User-Agent' => 'PROMEX/SocialGaming/2.0',
                         'Accept' => 'application/json',
                     ])
                     ->get($endpoint, [

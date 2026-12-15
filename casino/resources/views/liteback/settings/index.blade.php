@@ -20,7 +20,7 @@
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label class="font-weight-bold">Brand name</label>
-                                <input type="text" name="app_name" class="form-control" maxlength="60" value="{{ settings('app_name', 'Casino du Liban') }}" required>
+                                <input type="text" name="app_name" class="form-control" maxlength="60" value="{{ settings('app_name', '377 Demo') }}" required>
                             </div>
                             <div class="form-group col-md-6">
                                 <label class="font-weight-bold">Tagline</label>

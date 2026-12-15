@@ -20,7 +20,7 @@
 
 **2.5.1 · Laravel 13 · PHP 8.5+**
 
-[Live demo](https://casinoduliban.com/) · [Product and licensing](https://promex.me/platforms/promex-gaming-suite/) · [GitHub releases](https://github.com/promexdotme/laravel-social-gaming/releases) · [Update guide](UPDATE.md)
+[Live demo](https://demo.377.live/) · [Product and licensing](https://promex.me/platforms/promex-gaming-suite/) · [GitHub releases](https://github.com/promexdotme/laravel-social-gaming/releases) · [Update guide](UPDATE.md)
 
 ## Make it your own
 

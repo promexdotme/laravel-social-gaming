@@ -1,4 +1,4 @@
-const CACHE_NAME = 'casinoduliban-pwa-v3';
+const CACHE_NAME = '377-demo-pwa-v1';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/logo.png',

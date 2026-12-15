@@ -1,6 +1,6 @@
 @extends('frontend.Minimal.layouts.clean')
 
-@section('page-title', 'Battle Odds Sportsbook - Casino du Liban')
+@section('page-title', 'Battle Odds Sportsbook | ' . settings('app_name', '377 Demo'))
 
 @section('content')
 

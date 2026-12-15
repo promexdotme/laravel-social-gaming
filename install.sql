@@ -3974,7 +3974,7 @@ INSERT INTO `w_settings` (`id`, `key`, `value`) VALUES
 ('13', 'payment_coinbase', '0'),
 ('14', 'payment_btcpayserver', '0'),
 ('15', 'payment_pin', '1'),
-('16', 'app_name', 'Promex Gaming Suite'),
+('16', 'app_name', '377 Demo'),
 ('17', 'frontend', 'Default'),
 ('18', 'siteisclosed', '0'),
 ('19', 'contact_form_active', '0'),

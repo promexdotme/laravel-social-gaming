@@ -1,6 +1,6 @@
 @extends('frontend.Minimal.layouts.clean')
 
-@section('page-title', 'Future Vote Prediction Markets - Casino du Liban')
+@section('page-title', 'Future Vote Prediction Markets | ' . settings('app_name', '377 Demo'))
 
 @section('content')
 

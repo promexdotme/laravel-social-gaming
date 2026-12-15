@@ -110,7 +110,7 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
     $dbPass = $_POST['db_pass'] ?? '';
 
     $appUrl = rtrim($_POST['app_url'] ?? (($_SERVER['HTTPS'] ?? 'off') === 'on' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'], '/');
-    $appName = trim($_POST['app_name'] ?? 'Promex Gaming Suite');
+    $appName = trim($_POST['app_name'] ?? '377 Demo');
 
     $adminUser = 'admin';
     $adminEmail = 'admin@admin.com';
@@ -369,7 +369,7 @@ if ($isPost && !$isInstalled && $allRequirementsMet) {
             <div class="grid-2">
                 <div class="form-group">
                     <label>Platform Name</label>
-                    <input type="text" name="app_name" value="<?= htmlspecialchars($_POST['app_name'] ?? 'Promex Gaming Suite') ?>" required>
+                    <input type="text" name="app_name" value="<?= htmlspecialchars($_POST['app_name'] ?? '377 Demo') ?>" required>
                 </div>
                 <div class="form-group">
                     <label>App URL</label>

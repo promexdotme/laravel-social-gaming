@@ -1,6 +1,6 @@
 @extends('frontend.Minimal.layouts.clean')
 
-@section('page-title', 'VIP Club & Rakeback Vault - Casino du Liban')
+@section('page-title', 'VIP Club & Rakeback Vault | ' . settings('app_name', '377 Demo'))
 
 @section('content')
 <div class="space-y-6">

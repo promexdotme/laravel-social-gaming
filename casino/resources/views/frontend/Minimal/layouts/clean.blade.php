@@ -8,11 +8,11 @@
     <meta name="theme-color" content="#0b0e14">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="{{ settings('app_name', 'Casino du Liban') }}">
+    <meta name="apple-mobile-web-app-title" content="{{ settings('app_name', '377 Demo') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 
-    <title>@yield('page-title', settings('app_name', 'Casino du Liban'))</title>
+    <title>@yield('page-title', settings('app_name', '377 Demo'))</title>
 
     <!-- Tailwind CSS CDN with Forms & Container Queries -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>

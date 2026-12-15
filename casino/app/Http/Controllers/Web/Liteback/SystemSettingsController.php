@@ -294,7 +294,7 @@ class SystemSettingsController extends Controller
 
         try {
             $resp = Http::timeout(6)
-                ->withHeaders(['User-Agent' => 'CasinoDuLiban/SocialGaming'])
+                ->withHeaders(['User-Agent' => 'PROMEX/SocialGaming'])
                 ->get($url, [
                     'limit' => 5,
                     'active' => 'true',

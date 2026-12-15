@@ -96,7 +96,7 @@
         <button type="button" class="close-modal" aria-label="Close">&times;</button>
         <div class="mb-4">
             <h2 class="text-lg font-bold text-white tracking-tight">Create Free Account</h2>
-            <p class="text-xs text-on-surface-muted mt-1">Join Casino du Liban & receive 50,000 Free Cedar Coins instantly!</p>
+            <p class="text-xs text-on-surface-muted mt-1">Join {{ settings('app_name', '377 Demo') }} & receive 50,000 Free Cedar Coins instantly!</p>
         </div>
         <form id="register-form" action="{{ route('frontend.register.post') }}" method="POST" class="space-y-3.5">
             @csrf
